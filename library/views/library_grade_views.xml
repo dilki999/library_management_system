@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grade List View -->
+    <record id="view_library_grade_list" model="ir.ui.view">
+        <field name="name">library.grade.list</field>
+        <field name="model">library.grade</field>
+        <field name="arch" type="xml">
+            <list string="School Grades" default_order="sequence, name">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Grade"/>
+                <field name="code" string="Code"/>
+                <field name="section_id" string="School Section"/>
+                <field name="library_unit" string="Library Unit"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Grade Form View -->
+    <record id="view_library_grade_form" model="ir.ui.view">
+        <field name="name">library.grade.form</field>
+        <field name="model">library.grade</field>
+        <field name="arch" type="xml">
+            <form string="School Grade">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Grade Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Year 1, Year 9, Nursery"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="e.g. Y1, Y9, NUR"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="section_id" required="1"/>
+                            <field name="library_unit"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Grade Search View -->
+    <record id="view_library_grade_search" model="ir.ui.view">
+        <field name="name">library.grade.search</field>
+        <field name="model">library.grade</field>
+        <field name="arch" type="xml">
+            <search string="Search Grades">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="section_id"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="School Section" name="group_by_section" context="{'group_by': 'section_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Grade Action Window -->
+    <record id="action_library_grade" model="ir.actions.act_window">
+        <field name="name">Grades</field>
+        <field name="res_model">library.grade</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_grade_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create and manage school grades (Nursery, Pre-Grade, Year 1 - Year 13)!
+            </p>
+        </field>
+    </record>
+</odoo>

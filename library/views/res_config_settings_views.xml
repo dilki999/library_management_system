@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_library" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.library</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90" />
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Library" string="Library" name="library">
+                    <!-- 1. Institutional Operating Mode -->
+                    <block title="Library Operating Mode" name="library_operating_mode_block">
+                        <setting string="Institution Type" help="Select whether this library operates for a School, Higher Education University / Campus, or Public National Library." class="lib-full-width-setting">
+                            <div class="content-group">
+                                <field name="library_institution_type" widget="radio" class="d-flex flex-wrap gap-4 fs-6" />
+                            </div>
+                        </setting>
+                    </block>
+
+                    <!-- 2. Circulation Rules & Fines -->
+                    <block title="Circulation Rules &amp; Fines" name="library_config_block">
+                        <setting string="Calculate return date" help="Calculate expected return date from issued date.">
+                            <field name="library_calculate_return_date" />
+                            <div class="content-group mt16" invisible="not library_calculate_return_date">
+                                <div class="row">
+                                    <label for="library_return_days" class="col-lg-4 o_light_label" string="Return in" />
+                                    <div class="col-lg-6 d-flex align-items-center gap-2">
+                                        <field name="library_return_days" class="w-50" />
+                                        <span>Days</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Daily Due" help="Due amount added each day after issued book expired.">
+                            <div class="content-group">
+                                <div class="row">
+                                    <div class="col-lg-6 d-flex align-items-center gap-2">
+                                        <field name="library_daily_due" />
+                                        <span>Rs.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <!-- 3. Journal Configuration -->
+                    <block title="Journal Configuration" name="library_journal_config_block">
+                        <setting string="Due Journal" help="Journal for register due amount invoicing.">
+                            <div class="content-group">
+                                <field name="library_due_journal_id" class="w-100" />
+                            </div>
+                        </setting>
+                        <setting string="Membership Journal" help="Journal for invoicing membership renewal.">
+                            <div class="content-group">
+                                <field name="library_membership_journal_id" class="w-100" />
+                            </div>
+                        </setting>
+                    </block>
+
+                    <!-- 4. Member ID Generation -->
+                    <block title="Member ID Generation" name="library_member_id_config_block">
+                        <setting string="Member Id Prefix" help="Prefix for generating member id.">
+                            <div class="content-group">
+                                <div class="row">
+                                    <label for="library_member_prefix" class="col-lg-4 o_light_label" string="Prefix" />
+                                    <div class="col-lg-8">
+                                        <field name="library_member_prefix" />
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Member Id Suffix" help="Suffix for generating member id.">
+                            <div class="content-group">
+                                <div class="row">
+                                    <label for="library_member_suffix" class="col-lg-4 o_light_label" string="Suffix" />
+                                    <div class="col-lg-8">
+                                        <field name="library_member_suffix" />
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action for Configuration Menu -->
+    <record id="action_library_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module' : 'library'}</field>
+    </record>
+</odoo>

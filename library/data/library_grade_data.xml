@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!-- 1. Early Years -->
+    <record id="grade_nursery" model="library.grade">
+        <field name="name">Nursery</field>
+        <field name="code">NUR</field>
+        <field name="sequence">10</field>
+        <field name="section_id" ref="library.dept_school_early_years" />
+    </record>
+
+    <record id="grade_pre_grade" model="library.grade">
+        <field name="name">Pre-Grade</field>
+        <field name="code">PG</field>
+        <field name="sequence">20</field>
+        <field name="section_id" ref="library.dept_school_early_years" />
+    </record>
+
+    <!-- 2. Lower Primary -->
+    <record id="grade_year_1" model="library.grade">
+        <field name="name">Year 1</field>
+        <field name="code">Y1</field>
+        <field name="sequence">30</field>
+        <field name="section_id" ref="library.dept_school_primary" />
+    </record>
+
+    <record id="grade_year_2" model="library.grade">
+        <field name="name">Year 2</field>
+        <field name="code">Y2</field>
+        <field name="sequence">40</field>
+        <field name="section_id" ref="library.dept_school_primary" />
+    </record>
+
+    <record id="grade_year_3" model="library.grade">
+        <field name="name">Year 3</field>
+        <field name="code">Y3</field>
+        <field name="sequence">50</field>
+        <field name="section_id" ref="library.dept_school_primary" />
+    </record>
+
+    <!-- 3. Upper Primary -->
+    <record id="grade_year_4" model="library.grade">
+        <field name="name">Year 4</field>
+        <field name="code">Y4</field>
+        <field name="sequence">60</field>
+        <field name="section_id" ref="library.dept_school_upper_primary" />
+    </record>
+
+    <record id="grade_year_5" model="library.grade">
+        <field name="name">Year 5</field>
+        <field name="code">Y5</field>
+        <field name="sequence">70</field>
+        <field name="section_id" ref="library.dept_school_upper_primary" />
+    </record>
+
+    <!-- 4. Middle School -->
+    <record id="grade_year_6" model="library.grade">
+        <field name="name">Year 6</field>
+        <field name="code">Y6</field>
+        <field name="sequence">80</field>
+        <field name="section_id" ref="library.dept_school_middle" />
+    </record>
+
+    <record id="grade_year_7" model="library.grade">
+        <field name="name">Year 7</field>
+        <field name="code">Y7</field>
+        <field name="sequence">90</field>
+        <field name="section_id" ref="library.dept_school_middle" />
+    </record>
+
+    <record id="grade_year_8" model="library.grade">
+        <field name="name">Year 8</field>
+        <field name="code">Y8</field>
+        <field name="sequence">100</field>
+        <field name="section_id" ref="library.dept_school_middle" />
+    </record>
+
+    <!-- 5. Senior -->
+    <record id="grade_year_9" model="library.grade">
+        <field name="name">Year 9</field>
+        <field name="code">Y9</field>
+        <field name="sequence">110</field>
+        <field name="section_id" ref="library.dept_school_upper_secondary" />
+    </record>
+
+    <record id="grade_year_10" model="library.grade">
+        <field name="name">Year 10</field>
+        <field name="code">Y10</field>
+        <field name="sequence">120</field>
+        <field name="section_id" ref="library.dept_school_upper_secondary" />
+    </record>
+
+    <record id="grade_year_11" model="library.grade">
+        <field name="name">Year 11</field>
+        <field name="code">Y11</field>
+        <field name="sequence">130</field>
+        <field name="section_id" ref="library.dept_school_upper_secondary" />
+    </record>
+
+    <!-- 6. Post Senior -->
+    <record id="grade_year_12" model="library.grade">
+        <field name="name">Year 12</field>
+        <field name="code">Y12</field>
+        <field name="sequence">140</field>
+        <field name="section_id" ref="library.dept_school_senior" />
+    </record>
+
+    <record id="grade_year_13" model="library.grade">
+        <field name="name">Year 13</field>
+        <field name="code">Y13</field>
+        <field name="sequence">150</field>
+        <field name="section_id" ref="library.dept_school_senior" />
+    </record>
+</odoo>

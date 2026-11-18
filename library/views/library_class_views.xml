@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Class List View -->
+    <record id="view_library_class_list" model="ir.ui.view">
+        <field name="name">library.class.list</field>
+        <field name="model">library.class</field>
+        <field name="arch" type="xml">
+            <list string="School Classes" default_order="grade_id, name">
+                <field name="name" string="Class"/>
+                <field name="grade_id" string="Grade"/>
+                <field name="section_id" string="School Section"/>
+                <field name="stream" string="Curriculum"/>
+                <field name="class_teacher_id" string="Class Teacher"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Class Form View -->
+    <record id="view_library_class_form" model="ir.ui.view">
+        <field name="name">library.class.form</field>
+        <field name="model">library.class</field>
+        <field name="arch" type="xml">
+            <form string="School Class">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Class Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. 9C1, 9C2, PregradePink"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="grade_id" required="1"/>
+                            <field name="section_id"/>
+                        </group>
+                        <group>
+                            <field name="stream"/>
+                            <field name="class_teacher_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Class Search View -->
+    <record id="view_library_class_search" model="ir.ui.view">
+        <field name="name">library.class.search</field>
+        <field name="model">library.class</field>
+        <field name="arch" type="xml">
+            <search string="Search Classes">
+                <field name="name"/>
+                <field name="grade_id"/>
+                <field name="stream"/>
+                <field name="class_teacher_id"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Grade" name="group_by_grade" context="{'group_by': 'grade_id'}"/>
+                    <filter string="School Section" name="group_by_section" context="{'group_by': 'section_id'}"/>
+                    <filter string="Curriculum" name="group_by_stream" context="{'group_by': 'stream'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Class Action Window -->
+    <record id="action_library_class" model="ir.actions.act_window">
+        <field name="name">Classes</field>
+        <field name="res_model">library.class</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_class_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create and manage school classes (e.g. 9C1, 9C2, etc.)!
+            </p>
+        </field>
+    </record>
+</odoo>
