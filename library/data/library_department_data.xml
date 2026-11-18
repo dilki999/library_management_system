@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!-- 1. University Faculties & Academic Departments -->
+    <record id="dept_uni_medicine" model="library.department">
+        <field name="name">Faculty of Medicine (Medical)</field>
+        <field name="code">MED</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Dean of Medicine / Medical Librarian</field>
+        <field name="description">Medicine, Surgery, Pediatrics, Pharmacology, and Health Sciences.</field>
+    </record>
+
+    <record id="dept_uni_engineering" model="library.department">
+        <field name="name">Faculty of Engineering</field>
+        <field name="code">ENG</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Dean of Engineering / Technical Librarian</field>
+        <field name="description">Civil, Mechanical, Electrical, Electronics, and Computer Engineering.</field>
+    </record>
+
+    <record id="dept_uni_business" model="library.department">
+        <field name="name">Faculty of Business &amp; Management</field>
+        <field name="code">BUS</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Dean of Management / Business Librarian</field>
+        <field name="description">Business Administration, Accounting, Finance, Marketing, and HRM.</field>
+    </record>
+
+    <record id="dept_uni_computing" model="library.department">
+        <field name="name">Faculty of Computing &amp; Information Technology</field>
+        <field name="code">FCT</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Dean of IT / Systems Librarian</field>
+        <field name="description">Computer Science, Software Engineering, AI, and Cyber Security.</field>
+    </record>
+
+    <record id="dept_uni_science" model="library.department">
+        <field name="name">Faculty of Applied Sciences</field>
+        <field name="code">SCI</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Science Librarian</field>
+        <field name="description">Physics, Chemistry, Mathematics, Biology, and Biotechnology.</field>
+    </record>
+
+    <record id="dept_uni_law" model="library.department">
+        <field name="name">Faculty of Law</field>
+        <field name="code">LAW</field>
+        <field name="institution_type">university</field>
+        <field name="head_person">Law Librarian</field>
+        <field name="description">Constitutional Law, Commercial Law, Human Rights, and Jurisprudence.</field>
+    </record>
+
+    <!-- 2. School Educational Sections (ILMA School Sections) -->
+    <record id="dept_school_early_years" model="library.department">
+        <field name="name">Early Years</field>
+        <field name="code">pre_grade</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">junior_only</field>
+        <field name="library_unit">junior</field>
+        <field name="head_person">Early Childhood Coordinator</field>
+        <field name="description">Early Years Section: Nursery, Pre-Grade (Ages 3 - 4). Early childhood development, play-based learning, and foundational social skills.</field>
+    </record>
+
+    <record id="dept_school_primary" model="library.department">
+        <field name="name">Lower Primary</field>
+        <field name="code">lower_primary</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">junior_only</field>
+        <field name="library_unit">junior</field>
+        <field name="head_person">Lower Primary Section Head</field>
+        <field name="description">Lower Primary Section: Year 1, Year 2, and Year 3 (Ages 5 - 7). Foundational literacy and numeracy.</field>
+    </record>
+
+    <record id="dept_school_upper_primary" model="library.department">
+        <field name="name">Upper Primary</field>
+        <field name="code">upper_primary</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">junior_only</field>
+        <field name="library_unit">junior</field>
+        <field name="head_person">Upper Primary Section Head</field>
+        <field name="description">Upper Primary Section: Year 4 and Year 5 (Ages 8 - 9). Subject introduction and independent study skills.</field>
+    </record>
+
+    <record id="dept_school_middle" model="library.department">
+        <field name="name">Middle School</field>
+        <field name="code">middle</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">both</field>
+        <field name="library_unit">senior</field>
+        <field name="head_person">Middle School Section Head</field>
+        <field name="description">Middle School Section: Year 6, Year 7, and Year 8 (Ages 10 - 12). Secondary curriculum preparation and broad exploration.</field>
+    </record>
+
+    <record id="dept_school_upper_secondary" model="library.department">
+        <field name="name">Senior</field>
+        <field name="code">senior</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">both</field>
+        <field name="library_unit">senior</field>
+        <field name="head_person">Senior Section Head</field>
+        <field name="description">Senior Section: Year 9, Year 10, and Year 11 / O/L Section (Ages 13 - 15). Ordinary Level examination preparation.</field>
+    </record>
+
+    <record id="dept_school_senior" model="library.department">
+        <field name="name">Post Senior</field>
+        <field name="code">post_senior</field>
+        <field name="institution_type">school</field>
+        <field name="library_unit_access">both</field>
+        <field name="library_unit">senior</field>
+        <field name="head_person">Post Senior Section Head</field>
+        <field name="description">Post Senior Section: Year 12 and Year 13 / A/L Section (Ages 16 - 18). Advanced Level specialized academic streams.</field>
+    </record>
+
+    <!-- 3. Public & Government National Library Divisions -->
+    <record id="dept_gov_lending" model="library.department">
+        <field name="name">General Lending Division</field>
+        <field name="code">LEND</field>
+        <field name="institution_type">public</field>
+        <field name="head_person">Chief Lending Officer</field>
+        <field name="description">General circulation, literature, and home borrowing collection for citizens.</field>
+    </record>
+
+    <record id="dept_gov_reference" model="library.department">
+        <field name="name">Reference &amp; Research Division</field>
+        <field name="code">REF</field>
+        <field name="institution_type">public</field>
+        <field name="head_person">Head of Reference Services</field>
+        <field name="description">In-library reference, scholarly journals, encyclopedias, and archives.</field>
+    </record>
+
+    <record id="dept_gov_archives" model="library.department">
+        <field name="name">National Archives &amp; Rare Books Division</field>
+        <field name="code">ARCH</field>
+        <field name="institution_type">public</field>
+        <field name="head_person">Chief Conservator / Archivist</field>
+        <field name="description">Historical manuscripts, national records, and rare collection conservation.</field>
+    </record>
+
+    <record id="dept_gov_periodicals" model="library.department">
+        <field name="name">Periodicals, Serials &amp; Daily Newspapers</field>
+        <field name="code">PER</field>
+        <field name="institution_type">public</field>
+        <field name="head_person">Serials Librarian</field>
+        <field name="description">Government gazettes, national daily newspapers, and academic journals.</field>
+    </record>
+
+    <record id="dept_gov_children" model="library.department">
+        <field name="name">Children &amp; Young Readers Section</field>
+        <field name="code">CHLD</field>
+        <field name="institution_type">public</field>
+        <field name="head_person">Children's Services Coordinator</field>
+        <field name="description">Reading development, storytelling resources, and children activities.</field>
+    </record>
+</odoo>

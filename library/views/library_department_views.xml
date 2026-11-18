@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Department List View -->
+    <record id="view_library_department_list" model="ir.ui.view">
+        <field name="name">library.department.list</field>
+        <field name="model">library.department</field>
+        <field name="arch" type="xml">
+            <list string="Departments &amp; Divisions">
+                <field name="code" string="Code" class="fw-bold text-dark" />
+                <field name="name" string="Department" class="fw-bold" />
+                <field name="institution_type" widget="badge" 
+                       decoration-info="institution_type == 'university'" 
+                       decoration-success="institution_type == 'public'" 
+                       decoration-primary="institution_type == 'school'" />
+                <field name="library_unit_access" widget="badge" optional="show"
+                       decoration-success="library_unit_access == 'junior_only'"
+                       decoration-primary="library_unit_access == 'both'" />
+                <field name="head_person" string="Head of Department" optional="show" />
+                <field name="contact_email" optional="hide" />
+                <field name="member_count" string="Members" class="fw-bold text-primary" sum="Total Members" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Department Form View -->
+    <record id="view_library_department_form" model="ir.ui.view">
+        <field name="name">library.department.form</field>
+        <field name="model">library.department</field>
+        <field name="arch" type="xml">
+            <form string="Department">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-users">
+                            <field name="member_count" widget="statinfo" string="Members" />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Department Name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Faculty of Engineering, Primary Section..." />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="institution_type" widget="radio" options="{'horizontal': true}" />
+                            <field name="library_unit_access" invisible="institution_type != 'school'" class="fw-bold text-primary" />
+                            <field name="code" placeholder="e.g. ENG, LEND, REF..." />
+                            <field name="active" widget="boolean_toggle" />
+                        </group>
+                        <group string="Administration &amp; Contacts">
+                            <field name="head_person" placeholder="e.g. Dean, Head of Section..." />
+                            <field name="contact_email" widget="email" placeholder="e.g. library.eng@institution.edu..." />
+                            <field name="contact_phone" widget="phone" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description &amp; Purpose" name="desc">
+                            <field name="description" placeholder="Specify the coverage, target readers, resources or subjects for this department..." />
+                        </page>
+                        <page string="Enrolled Members" name="members" invisible="member_count == 0">
+                            <field name="member_ids" readonly="1">
+                                <list>
+                                    <field name="member_number" string="Card No" />
+                                    <field name="name" string="Name" />
+                                    <field name="student_id_number" string="Student ID" />
+                                    <field name="email" string="Email" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Department Search View -->
+    <record id="view_library_department_search" model="ir.ui.view">
+        <field name="name">library.department.search</field>
+        <field name="model">library.department</field>
+        <field name="arch" type="xml">
+            <search string="Search Departments &amp; Divisions">
+                <field name="name" string="Department Name" />
+                <field name="code" string="Code" />
+                <field name="head_person" string="Head" />
+                <separator/>
+                <filter string="University Faculties" name="filter_uni" domain="[('institution_type', '=', 'university')]" />
+                <filter string="Government Library Divisions" name="filter_public" domain="[('institution_type', '=', 'public')]" />
+                <filter string="School Sections" name="filter_school" domain="[('institution_type', '=', 'school')]" />
+                <group name="groupby">
+                    <filter string="Institution Type" name="group_institution_type" domain="[]" context="{'group_by': 'institution_type'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Department Window Action (General) -->
+    <record id="action_library_department" model="ir.actions.act_window">
+        <field name="name">Departments &amp; Divisions</field>
+        <field name="res_model">library.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_department_search" />
+        <field name="context">{'search_default_group_institution_type': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create and manage library departments, university faculties, or government library divisions!
+            </p>
+        </field>
+    </record>
+
+    <!-- School Sections Action -->
+    <record id="action_library_department_school" model="ir.actions.act_window">
+        <field name="name">School Sections</field>
+        <field name="res_model">library.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('institution_type', '=', 'school')]</field>
+        <field name="context">{'default_institution_type': 'school'}</field>
+        <field name="search_view_id" ref="view_library_department_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage School Sections (Early Years, Lower Primary, Upper Primary, Middle School, Senior, Post Senior)!
+            </p>
+        </field>
+    </record>
+
+    <!-- University Faculties Action -->
+    <record id="action_library_department_university" model="ir.actions.act_window">
+        <field name="name">Faculties &amp; Departments</field>
+        <field name="res_model">library.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('institution_type', '=', 'university')]</field>
+        <field name="context">{'default_institution_type': 'university'}</field>
+        <field name="search_view_id" ref="view_library_department_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage University Faculties and Academic Departments!
+            </p>
+        </field>
+    </record>
+</odoo>
