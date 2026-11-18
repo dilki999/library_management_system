@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="language_english" model="library.language">
+            <field name="name">English</field>
+            <field name="code">en</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="language_sinhala" model="library.language">
+            <field name="name">Sinhala</field>
+            <field name="code">si</field>
+            <field name="sequence">2</field>
+        </record>
+
+        <record id="language_tamil" model="library.language">
+            <field name="name">Tamil</field>
+            <field name="code">ta</field>
+            <field name="sequence">3</field>
+        </record>
+
+        <record id="language_arabic" model="library.language">
+            <field name="name">Arabic</field>
+            <field name="code">ar</field>
+            <field name="sequence">4</field>
+        </record>
+
+        <record id="language_french" model="library.language">
+            <field name="name">French</field>
+            <field name="code">fr</field>
+            <field name="sequence">5</field>
+        </record>
+
+        <record id="language_german" model="library.language">
+            <field name="name">German</field>
+            <field name="code">de</field>
+            <field name="sequence">6</field>
+        </record>
+
+        <record id="language_japanese" model="library.language">
+            <field name="name">Japanese</field>
+            <field name="code">ja</field>
+            <field name="sequence">7</field>
+        </record>
+
+        <record id="language_chinese" model="library.language">
+            <field name="name">Chinese</field>
+            <field name="code">zh</field>
+            <field name="sequence">8</field>
+        </record>
+
+        <record id="language_hindi" model="library.language">
+            <field name="name">Hindi</field>
+            <field name="code">hi</field>
+            <field name="sequence">9</field>
+        </record>
+
+        <record id="language_russian" model="library.language">
+            <field name="name">Russian</field>
+            <field name="code">ru</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="language_spanish" model="library.language">
+            <field name="name">Spanish</field>
+            <field name="code">es</field>
+            <field name="sequence">11</field>
+        </record>
+
+        <record id="language_malay" model="library.language">
+            <field name="name">Malay</field>
+            <field name="code">ms</field>
+            <field name="sequence">12</field>
+        </record>
+
+        <record id="language_other" model="library.language">
+            <field name="name">Other Languages</field>
+            <field name="code">other</field>
+            <field name="sequence">99</field>
+        </record>
+    </data>
+</odoo>

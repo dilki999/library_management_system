@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- ========================================================= -->
+        <!-- 1. PHYSICAL LIBRARY MATERIAL CATEGORIES                   -->
+        <!-- ========================================================= -->
+
+        <record id="category_material_text_books" model="library.category">
+            <field name="name">Text Books</field>
+            <field name="code">TXT-BK</field>
+            <field name="collection_type">physical</field>
+            <field name="description">School and academic syllabus curriculum textbooks across all grades.</field>
+        </record>
+
+        <record id="category_material_reference_books" model="library.category">
+            <field name="name">Reference Books</field>
+            <field name="code">REF-BK</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Comprehensive reference volumes, handbooks, directories, and academic guides.</field>
+        </record>
+
+        <record id="category_material_encyclopedia" model="library.category">
+            <field name="name">Encyclopedia</field>
+            <field name="code">ENCY</field>
+            <field name="collection_type">physical</field>
+            <field name="description">General knowledge compendiums, subject encyclopedias, and illustrated volumes.</field>
+        </record>
+
+        <record id="category_material_novels" model="library.category">
+            <field name="name">Novels</field>
+            <field name="code">NOV</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Classic, contemporary, and young adult long-form fiction novels.</field>
+        </record>
+
+        <record id="category_material_past_papers" model="library.category">
+            <field name="name">Past Papers</field>
+            <field name="code">PP</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Printed term test and national examination past question papers.</field>
+        </record>
+
+        <record id="category_material_research_papers" model="library.category">
+            <field name="name">Research Papers</field>
+            <field name="code">RES-P</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Academic theses, student study projects, and published scholarly research papers.</field>
+        </record>
+
+        <record id="category_material_newspapers" model="library.category">
+            <field name="name">News Papers</field>
+            <field name="code">NEWS</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Daily and weekend national and international print newspapers.</field>
+        </record>
+
+        <record id="category_material_journals" model="library.category">
+            <field name="name">Journals</field>
+            <field name="code">JOUR</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Peer-reviewed academic periodicals and specialized scholarly journals.</field>
+        </record>
+
+        <record id="category_material_fiction" model="library.category">
+            <field name="name">Fiction</field>
+            <field name="code">FICT</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Imaginative prose, short stories, literature, and narrative fiction.</field>
+        </record>
+
+        <record id="category_material_pp_marking_schemes" model="library.category">
+            <field name="name">Past Papers and Marking Schemes</field>
+            <field name="code">PP-MS</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Official past exam papers bundled together with model answers and evaluation criteria marking schemes.</field>
+        </record>
+
+        <record id="category_material_magazines_periodicals" model="library.category">
+            <field name="name">Magazines and Periodicals</field>
+            <field name="code">MAG-PER</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Monthly, quarterly, and seasonal serial magazines, digests, and periodicals.</field>
+        </record>
+
+        <record id="category_material_gazettes" model="library.category">
+            <field name="name">Gazettes</field>
+            <field name="code">GAZ</field>
+            <field name="collection_type">physical</field>
+            <field name="description">Official government publications, circulars, exam notifications, and legal notices.</field>
+        </record>
+
+        <!-- ========================================================= -->
+        <!-- 2. E-LIBRARY (DIGITAL) MATERIAL CATEGORIES                -->
+        <!-- ========================================================= -->
+
+        <record id="category_material_ebooks" model="library.category">
+            <field name="name">E-Books</field>
+            <field name="code">E-BK</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Electronic books readable on tablets, computers, and digital readers (PDF/EPUB).</field>
+        </record>
+
+        <record id="category_material_audio_books" model="library.category">
+            <field name="name">Audio Books</field>
+            <field name="code">AUD-BK</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Narrated audio recordings of books, literature, and educational stories.</field>
+        </record>
+
+        <record id="category_material_online_databases" model="library.category">
+            <field name="name">Online Databases</field>
+            <field name="code">ONL-DB</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Access portals to indexed academic research archives and digital knowledge databases.</field>
+        </record>
+
+        <record id="category_material_ejournals" model="library.category">
+            <field name="name">E-Journals</field>
+            <field name="code">E-JOUR</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Digitally published electronic scientific and humanities journals.</field>
+        </record>
+
+        <record id="category_material_documents_edu_videos" model="library.category">
+            <field name="name">Documents and Educational Videos</field>
+            <field name="code">DOC-VID</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Classroom lecture videos, documentaries, demonstrations, and companion documents.</field>
+        </record>
+
+        <record id="category_material_digital_past_papers" model="library.category">
+            <field name="name">Digital Past Papers and Answer Sheets</field>
+            <field name="code">DIG-PP</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Downloadable PDF past papers, model questions, and detailed answer explanation sheets.</field>
+        </record>
+
+        <record id="category_material_emagazines" model="library.category">
+            <field name="name">E-Magazines</field>
+            <field name="code">E-MAG</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Digital editions of current affairs, science, technology, and children's magazines.</field>
+        </record>
+
+        <record id="category_material_enewspapers" model="library.category">
+            <field name="name">E-Newspapers</field>
+            <field name="code">E-NEWS</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">Digital e-papers and live archived web editions of daily newspapers.</field>
+        </record>
+
+        <record id="category_material_digital_maps" model="library.category">
+            <field name="name">Digital Maps</field>
+            <field name="code">DIG-MAP</field>
+            <field name="collection_type">electronic</field>
+            <field name="description">High-resolution geographic, historical, and geological digital maps and GIS charts.</field>
+        </record>
+
+        <!-- ========================================================= -->
+        <!-- 3. TEACHER & LECTURER ACADEMIC MATERIALS                  -->
+        <!-- ========================================================= -->
+
+        <record id="category_material_teacher_guides" model="library.category">
+            <field name="name">Teacher Guides</field>
+            <field name="code">TCH-GD</field>
+            <field name="collection_type">all</field>
+            <field name="description">National syllabus curriculum instructional guides, teacher training manuals, and pedagogy reference handbooks.</field>
+        </record>
+
+        <record id="category_material_marking_schemes" model="library.category">
+            <field name="name">Marking Schemes</field>
+            <field name="code">MRK-SCH</field>
+            <field name="collection_type">all</field>
+            <field name="description">Official examination marking schemes, answer criteria, and grading rubrics for teachers and university lecturers.</field>
+        </record>
+
+        <record id="category_material_lesson_plans" model="library.category">
+            <field name="name">Lesson Plans</field>
+            <field name="code">LSN-PLN</field>
+            <field name="collection_type">all</field>
+            <field name="description">Comprehensive termly and unit lesson plans, instructional frameworks, and classroom activity guides.</field>
+        </record>
+
+        <!-- General Subject & Media Categories -->
+        <record id="category_fiction" model="library.category">
+            <field name="name">Fiction &amp; Literature</field>
+            <field name="code">FIC</field>
+            <field name="description">Novels, fantasy, and fiction works.</field>
+        </record>
+
+        <record id="category_politics" model="library.category">
+            <field name="name">Politics &amp; History</field>
+            <field name="code">POL</field>
+            <field name="description">Political science and history books.</field>
+        </record>
+
+        <record id="category_cs" model="library.category">
+            <field name="name">Computer Science</field>
+            <field name="code">CS</field>
+            <field name="description">Programming, software, and technology.</field>
+        </record>
+
+        <record id="category_multimedia" model="library.category">
+            <field name="name">Multimedia &amp; Audio-Visual (CD/DVD)</field>
+            <field name="code">MEDIA</field>
+        </record>
+
+        <record id="category_past_papers" model="library.category">
+            <field name="name">Past Examination Papers</field>
+            <field name="code">EXAM-PAPERS</field>
+        </record>
+
+    </data>
+</odoo>

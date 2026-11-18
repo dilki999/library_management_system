@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Physical Library Material Types -->
+        <record id="material_type_text_book" model="library.material.type">
+            <field name="name">Text Books</field>
+            <field name="code">text_book</field>
+            <field name="sequence">1</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Curriculum and academic textbooks for school students.</field>
+        </record>
+
+        <record id="material_type_reference_book" model="library.material.type">
+            <field name="name">Reference Books</field>
+            <field name="code">reference_book</field>
+            <field name="sequence">2</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Comprehensive reference volumes, handbooks, and study guides.</field>
+        </record>
+
+        <record id="material_type_encyclopedia" model="library.material.type">
+            <field name="name">Encyclopedia</field>
+            <field name="code">encyclopedia</field>
+            <field name="sequence">3</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">General knowledge compendiums and subject encyclopedias.</field>
+        </record>
+
+        <record id="material_type_novel" model="library.material.type">
+            <field name="name">Novels</field>
+            <field name="code">novel</field>
+            <field name="sequence">4</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Classic, contemporary, and young adult fiction novels.</field>
+        </record>
+
+        <record id="material_type_fiction" model="library.material.type">
+            <field name="name">Fiction</field>
+            <field name="code">fiction</field>
+            <field name="sequence">5</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Storybooks, fairy tales, and general fiction literature.</field>
+        </record>
+
+        <record id="material_type_past_paper" model="library.material.type">
+            <field name="name">Past Papers</field>
+            <field name="code">past_paper</field>
+            <field name="sequence">6</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Printed term test and national examination past question papers.</field>
+        </record>
+
+        <record id="material_type_past_paper_marking" model="library.material.type">
+            <field name="name">Past Papers and Marking Schemes</field>
+            <field name="code">past_paper_marking</field>
+            <field name="sequence">7</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Exam papers with complete marking schemes and model answers.</field>
+        </record>
+
+        <record id="material_type_research_paper" model="library.material.type">
+            <field name="name">Research Papers</field>
+            <field name="code">research_paper</field>
+            <field name="sequence">8</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Academic theses, student study projects, and research publications.</field>
+        </record>
+
+        <record id="material_type_newspaper" model="library.material.type">
+            <field name="name">News Papers</field>
+            <field name="code">newspaper</field>
+            <field name="sequence">9</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Daily and weekly national printed newspapers.</field>
+        </record>
+
+        <record id="material_type_journal" model="library.material.type">
+            <field name="name">Journals</field>
+            <field name="code">journal</field>
+            <field name="sequence">10</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Scholarly and academic peer-reviewed printed journals.</field>
+        </record>
+
+        <record id="material_type_magazine" model="library.material.type">
+            <field name="name">Magazines and Periodicals</field>
+            <field name="code">magazine</field>
+            <field name="sequence">11</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Monthly periodicals, educational digests, and youth magazines.</field>
+        </record>
+
+        <record id="material_type_gazette" model="library.material.type">
+            <field name="name">Gazettes</field>
+            <field name="code">gazette</field>
+            <field name="sequence">12</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Government Gazettes and official educational publications.</field>
+        </record>
+
+        <record id="material_type_teacher_guide" model="library.material.type">
+            <field name="name">Teacher Guides</field>
+            <field name="code">teacher_guide</field>
+            <field name="sequence">13</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Syllabus teaching manuals and instructional resource guides.</field>
+        </record>
+
+        <record id="material_type_marking_scheme" model="library.material.type">
+            <field name="name">Marking Schemes</field>
+            <field name="code">marking_scheme</field>
+            <field name="sequence">14</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Official evaluation rubrics and answer marking criteria.</field>
+        </record>
+
+        <record id="material_type_lesson_plan" model="library.material.type">
+            <field name="name">Lesson Plans</field>
+            <field name="code">lesson_plan</field>
+            <field name="sequence">15</field>
+            <field name="collection_type">physical</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Structured pedagogical lesson plans and curricula templates.</field>
+        </record>
+
+        <record id="material_type_book_general" model="library.material.type">
+            <field name="name">Book (General)</field>
+            <field name="code">book</field>
+            <field name="sequence">16</field>
+            <field name="collection_type">both</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">General reading books, biographies, and miscellaneous titles.</field>
+        </record>
+
+        <!-- Electronic / Digital Library Material Types -->
+        <record id="material_type_ebook" model="library.material.type">
+            <field name="name">E-Books</field>
+            <field name="code">ebook</field>
+            <field name="sequence">20</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Digital electronic books (PDF, EPUB) readable on mobile and desktop.</field>
+        </record>
+
+        <record id="material_type_audiobook" model="library.material.type">
+            <field name="name">Audio Books</field>
+            <field name="code">audiobook</field>
+            <field name="sequence">21</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Narrated spoken-word audio files, storytelling recordings, and voice books.</field>
+        </record>
+
+        <record id="material_type_cd" model="library.material.type">
+            <field name="name">CD</field>
+            <field name="code">cd</field>
+            <field name="sequence">22</field>
+            <field name="collection_type">both</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Compact Discs with multimedia, pronunciations, audio recordings, and software.</field>
+        </record>
+
+        <record id="material_type_dvd" model="library.material.type">
+            <field name="name">DVD</field>
+            <field name="code">dvd</field>
+            <field name="sequence">23</field>
+            <field name="collection_type">both</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">DVD video media, documentary films, and interactive science visual discs.</field>
+        </record>
+
+        <record id="material_type_online_database" model="library.material.type">
+            <field name="name">Online Databases</field>
+            <field name="code">online_database</field>
+            <field name="sequence">24</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Institutional online indexes, encyclopedic repositories, and research databases.</field>
+        </record>
+
+        <record id="material_type_ejournal" model="library.material.type">
+            <field name="name">E-Journals</field>
+            <field name="code">ejournal</field>
+            <field name="sequence">25</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Digital peer-reviewed and academic scholarly publications.</field>
+        </record>
+
+        <record id="material_type_educational_video" model="library.material.type">
+            <field name="name">Documents and Educational Videos</field>
+            <field name="code">educational_video</field>
+            <field name="sequence">26</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Video masterclasses, recorded lab experiments, and educational video tutorials.</field>
+        </record>
+
+        <record id="material_type_digital_past_paper" model="library.material.type">
+            <field name="name">Digital Past Papers and Answer Sheets</field>
+            <field name="code">digital_past_paper</field>
+            <field name="sequence">27</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Digital PDF exam papers and marking sheets available for download.</field>
+        </record>
+
+        <record id="material_type_emagazine" model="library.material.type">
+            <field name="name">E-Magazines</field>
+            <field name="code">emagazine</field>
+            <field name="sequence">28</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Digital periodicals and online issues.</field>
+        </record>
+
+        <record id="material_type_enewspaper" model="library.material.type">
+            <field name="name">E-Newspapers</field>
+            <field name="code">enewspaper</field>
+            <field name="sequence">29</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">Electronic editions of daily newspapers and press releases.</field>
+        </record>
+
+        <record id="material_type_digital_map" model="library.material.type">
+            <field name="name">Digital Maps</field>
+            <field name="code">digital_map</field>
+            <field name="sequence">30</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">0</field>
+            <field name="description">High-resolution geographic charts, topological maps, and historical atlases.</field>
+        </record>
+
+        <record id="material_type_digital_teacher_guide" model="library.material.type">
+            <field name="name">Digital Teacher Guides</field>
+            <field name="code">digital_teacher_guide</field>
+            <field name="sequence">31</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Electronic curriculum guides and teacher lesson companions.</field>
+        </record>
+
+        <record id="material_type_digital_marking_scheme" model="library.material.type">
+            <field name="name">Digital Marking Schemes</field>
+            <field name="code">digital_marking_scheme</field>
+            <field name="sequence">32</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Electronic exam scoring keys and digital marking rubrics.</field>
+        </record>
+
+        <record id="material_type_digital_lesson_plan" model="library.material.type">
+            <field name="name">Digital Lesson Plans</field>
+            <field name="code">digital_lesson_plan</field>
+            <field name="sequence">33</field>
+            <field name="collection_type">electronic</field>
+            <field name="is_teacher_material">1</field>
+            <field name="description">Electronic structured teaching sequences and modular lesson plans.</field>
+        </record>
+    </data>
+</odoo>
