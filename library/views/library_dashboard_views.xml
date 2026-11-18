@@ -1,0 +1,874 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================================= -->
+    <!-- INSTITUTION-AWARE EXECUTIVE LIBRARY DASHBOARD              -->
+    <!-- ========================================================= -->
+    <record id="view_library_dashboard_form" model="ir.ui.view">
+        <field name="name">library.dashboard.form</field>
+        <field name="model">library.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Library Dashboard" create="false" edit="false" delete="false" class="o_library_dashboard_view">
+                <sheet class="p-4" style="max-width: 100% !important; background-color: #fafbfa;">
+                    <field name="currency_id" invisible="1" />
+                    <field name="institution_type" invisible="1" />
+                    
+                    <!-- ===================================================== -->
+                    <!-- 1. TOP HEADER (Dynamic School vs University Header)    -->
+                    <!-- ===================================================== -->
+                    <!-- 1A. SCHOOL HEADER -->
+                    <div invisible="institution_type == 'university'" class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-success border-opacity-10">
+                        <div class="d-flex align-items-center gap-3">
+                            <div invisible="not institution_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; min-width: 70px; max-width: 70px; border-color: #cbd5e1 !important;">
+                                <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" />
+                            </div>
+                            <div>
+                                <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
+                                    <field name="institution_name" readonly="1" class="d-inline" /> Library Dashboard
+                                </h2>
+                                <p class="text-secondary fw-semibold mb-0 fs-6" style="color: #475569 !important;">
+                                    Library collection, circulation, active loans, and all 6 school sections
+                                </p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 mt-3 mt-md-0">
+                            <div class="px-3 py-2 rounded-pill d-flex align-items-center gap-2 shadow-sm" style="background-color: #f0fdf4; border: 1.5px solid #1e6042; color: #1e6042;">
+                                <i class="fa fa-graduation-cap fs-5" style="color: #1e6042;" title="Collection" />
+                                <span class="fw-bold small text-uppercase" style="letter-spacing: 0.5px; color: #1e6042;">TOTAL COLLECTION</span>
+                                <span class="fs-4 fw-bold" style="color: #1e6042;">
+                                    <field name="total_all_collection_count" readonly="1" class="fw-bold" />
+                                </span>
+                            </div>
+                            <button name="action_open_barcode_scanner" type="object" class="btn text-white fw-bold shadow-sm px-3 py-2 rounded-pill" style="background-color: #1e6042;">
+                                <i class="fa fa-barcode me-1" title="Barcode" /> Barcode Terminal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 1B. UNIVERSITY HEADER -->
+                    <div invisible="institution_type != 'university'" class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-primary border-opacity-10">
+                        <div class="d-flex align-items-center gap-3">
+                            <div invisible="not institution_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; min-width: 70px; max-width: 70px; border-color: #cbd5e1 !important;">
+                                <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" />
+                            </div>
+                            <div>
+                                <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
+                                    <field name="institution_name" readonly="1" class="d-inline" /> Library Portal
+                                </h2>
+                                <p class="text-secondary fw-semibold mb-0 fs-6" style="color: #475569 !important;">
+                                    Academic faculties, degree programs, undergraduate readership, batch circulation &amp; research archives
+                                </p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 mt-3 mt-md-0">
+                            <div class="px-3 py-2 rounded-pill d-flex align-items-center gap-2 shadow-sm" style="background-color: #eff6ff; border: 1.5px solid #1d4ed8; color: #1d4ed8;">
+                                <i class="fa fa-university fs-5" style="color: #1d4ed8;" title="University Collection" />
+                                <span class="fw-bold small text-uppercase" style="letter-spacing: 0.5px; color: #1d4ed8;">TOTAL CATALOG</span>
+                                <span class="fs-4 fw-bold" style="color: #1d4ed8;">
+                                    <field name="total_all_collection_count" readonly="1" class="fw-bold" />
+                                </span>
+                            </div>
+                            <button name="action_open_barcode_scanner" type="object" class="btn text-white fw-bold shadow-sm px-3 py-2 rounded-pill" style="background-color: #1d4ed8;">
+                                <i class="fa fa-barcode me-1" title="Barcode" /> Barcode Terminal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 2. ROW 1: PRIMARY METRIC CARDS                         -->
+                    <!-- ===================================================== -->
+                    <div class="row g-3 mb-4">
+                        <!-- Card 1: Total Titles -->
+                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 text-white" style="background-color: #1e6042;" invisible="institution_type == 'university'">
+                                <div class="mb-2 opacity-75">
+                                    <i class="fa fa-book fs-4" title="Titles" />
+                                </div>
+                                <div class="fw-bold text-uppercase text-white opacity-90" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+                                    TOTAL TITLES
+                                </div>
+                                <div class="fs-1 fw-bold my-1 text-white" style="font-size: 2.1rem !important;">
+                                    <field name="total_physical_titles" readonly="1" class="fw-bold" />
+                                </div>
+                                <div class="small opacity-90 mt-auto pt-1 fw-semibold">
+                                    <field name="total_physical_copies" readonly="1" class="fw-bold" /> Total copies on catalog
+                                </div>
+                            </div>
+                            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 text-white" style="background-color: #1d4ed8;" invisible="institution_type != 'university'">
+                                <div class="mb-2 opacity-75">
+                                    <i class="fa fa-book fs-4" title="Titles" />
+                                </div>
+                                <div class="fw-bold text-uppercase text-white opacity-90" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+                                    CAMPUS TITLES
+                                </div>
+                                <div class="fs-1 fw-bold my-1 text-white" style="font-size: 2.1rem !important;">
+                                    <field name="total_physical_titles" readonly="1" class="fw-bold" />
+                                </div>
+                                <div class="small opacity-90 mt-auto pt-1 fw-semibold">
+                                    <field name="total_physical_copies" readonly="1" class="fw-bold" /> Books &amp; research volumes
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Active Loans -->
+                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div style="color: #1e6042;">
+                                        <i class="fa fa-exchange fs-4" title="Active Loans" />
+                                    </div>
+                                    <button name="action_view_all_loans" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="View Active Loans">
+                                        View <i class="fa fa-arrow-right small ms-1" />
+                                    </button>
+                                </div>
+                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
+                                    ACTIVE LOANS
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2 my-1">
+                                    <div class="fs-1 fw-bold text-dark" style="font-size: 2.1rem !important; line-height: 1;">
+                                        <field name="active_loans_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                </div>
+                                <!-- School Mode Sub-badges -->
+                                <div invisible="institution_type == 'university'" class="d-flex flex-wrap gap-1 my-1">
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.7rem;">Junior: <field name="junior_active_loans" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.7rem;">Senior: <field name="senior_active_loans" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.7rem;">E-Lib: <field name="elibrary_active_access" readonly="1"/></span>
+                                </div>
+                                <!-- University Mode Sub-badges -->
+                                <div invisible="institution_type != 'university'" class="d-flex flex-wrap gap-1 my-1">
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.7rem;">Central: <field name="uni_central_loans" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #bbf7d0; font-size: 0.7rem;">Faculty: <field name="uni_faculty_loans" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.7rem;">E-Lib: <field name="elibrary_active_access" readonly="1"/></span>
+                                </div>
+                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important; font-size: 0.75rem;">
+                                    Total active loans across all members
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Overdue Loans -->
+                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div style="color: #dc2626;">
+                                        <i class="fa fa-clock-o fs-4" title="Overdue" />
+                                    </div>
+                                    <button name="action_view_overdue_loans" type="object" class="btn btn-sm p-0 text-danger text-decoration-none fw-bold" title="View Overdue Books">
+                                        View <i class="fa fa-arrow-right small ms-1" />
+                                    </button>
+                                </div>
+                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
+                                    OVERDUE BOOKS
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2 my-1">
+                                    <div class="fs-1 fw-bold text-danger" style="font-size: 2.1rem !important; line-height: 1;">
+                                        <field name="overdue_loans_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                </div>
+                                <!-- School Mode Overdue Badges -->
+                                <div invisible="institution_type == 'university'" class="d-flex flex-wrap gap-1 my-1">
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 0.7rem;">Junior: <field name="junior_overdue_loans" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 0.7rem;">Senior: <field name="senior_overdue_loans" readonly="1"/></span>
+                                </div>
+                                <!-- University Mode Overdue Badges -->
+                                <div invisible="institution_type != 'university'" class="d-flex flex-wrap gap-1 my-1">
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 0.7rem;">Central: <field name="uni_central_overdue" readonly="1"/></span>
+                                    <span class="badge rounded-pill fw-bold" style="background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 0.7rem;">Faculty: <field name="uni_faculty_overdue" readonly="1"/></span>
+                                </div>
+                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important; font-size: 0.75rem;">
+                                    Past return due date
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Outstanding Fines -->
+                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div style="color: #1e6042;">
+                                        <i class="fa fa-money fs-4" title="Fines" />
+                                    </div>
+                                    <button name="action_view_all_fines" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="Manage Fines">
+                                        View <i class="fa fa-arrow-right small ms-1" />
+                                    </button>
+                                </div>
+                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
+                                    LATE FEES (RS.)
+                                </div>
+                                <div class="fs-1 fw-bold my-1 text-dark" style="font-size: 2.1rem !important;">
+                                    <field name="total_unpaid_fines" readonly="1" class="fw-bold" />
+                                </div>
+                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important;">
+                                    Outstanding unpaid fines
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: E-Library Digital Resources -->
+                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white" style="border: 1.5px solid #dce8df;">
+                                <div class="mb-2" style="color: #1e6042;">
+                                    <i class="fa fa-laptop fs-4" title="E-Library" />
+                                </div>
+                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
+                                    E-LIBRARY &amp; PAPERS
+                                </div>
+                                <div class="fs-1 fw-bold my-1 text-dark" style="font-size: 2.1rem !important;">
+                                    <field name="total_digital_resources" readonly="1" class="fw-bold" />
+                                </div>
+                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important;">
+                                    E-books, journals &amp; media
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 3. ROW 2A: SCHOOL SECTIONS (Only in School Mode)       -->
+                    <!-- ===================================================== -->
+                    <div invisible="institution_type == 'university'" class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border: 1.5px solid #eef3ef !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">All 6 School Sections &amp; Readership</h5>
+                                <p class="text-secondary fw-semibold small mb-0" style="color: #64748b !important;">Readership and active borrowings across every academic section in the school</p>
+                            </div>
+                            <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">All 6 Sections</span>
+                        </div>
+                        <div class="row g-3">
+                            <!-- Section 1: Early Years -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-child fs-4" title="Early Years" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="eyfs_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                        EARLY YEARS
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="eyfs_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Lower Primary -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-pencil fs-4" title="Lower Primary" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="lower_primary_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                        LOWER PRIMARY
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="lower_primary_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3: Upper Primary -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-edit fs-4" title="Upper Primary" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="upper_primary_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                        UPPER PRIMARY
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="upper_primary_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Middle School -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-book fs-4" title="Middle School" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="middle_school_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                        MIDDLE SCHOOL
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="middle_school_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 5: Upper Secondary -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-graduation-cap fs-4" title="Upper Secondary" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="upper_sec_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        SENIOR
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="upper_sec_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 6: Senior Secondary -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f7faf8; border: 1px solid #e2ece4 !important;">
+                                    <div class="mb-1" style="color: #1e6042;">
+                                        <i class="fa fa-university fs-4" title="Senior Secondary" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="senior_sec_members_count" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        POST SENIOR
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="senior_sec_loans_count" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 3. ROW 2B: UNIVERSITY FACULTIES (Only in University Mode) -->
+                    <!-- ===================================================== -->
+                    <div invisible="institution_type != 'university'" class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border: 1.5px solid #dbeafe !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">University Academic Faculties &amp; Readership</h5>
+                                <p class="text-secondary fw-semibold small mb-0" style="color: #64748b !important;">Enrolled undergraduate students and active book loans across academic faculties</p>
+                            </div>
+                            <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #1d4ed8;">Academic Faculties</span>
+                        </div>
+                        <div class="row g-3">
+                            <!-- Faculty 1: Computing & IT -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #1d4ed8;">
+                                        <i class="fa fa-laptop fs-4" title="Computing &amp; IT" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_computing_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        COMPUTING &amp; IT
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_computing_loans" readonly="1" class="fw-bold text-primary" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_computing" type="object" class="btn btn-sm btn-outline-primary rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Faculty 2: Business & Management -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #0284c7;">
+                                        <i class="fa fa-briefcase fs-4" title="Business" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_business_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        BUSINESS &amp; MGMT
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_business_loans" readonly="1" class="fw-bold text-info" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_business" type="object" class="btn btn-sm btn-outline-info rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Faculty 3: Engineering -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #b45309;">
+                                        <i class="fa fa-cogs fs-4" title="Engineering" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_engineering_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        ENGINEERING
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_engineering_loans" readonly="1" class="fw-bold text-warning" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_engineering" type="object" class="btn btn-sm btn-outline-warning rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Faculty 4: Applied Sciences -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #059669;">
+                                        <i class="fa fa-flask fs-4" title="Applied Sciences" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_science_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        APPLIED SCIENCES
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_science_loans" readonly="1" class="fw-bold text-success" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_science" type="object" class="btn btn-sm btn-outline-success rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Faculty 5: Medicine & Health -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #dc2626;">
+                                        <i class="fa fa-heartbeat fs-4" title="Medicine" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_medicine_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        MEDICINE &amp; HEALTH
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_medicine_loans" readonly="1" class="fw-bold text-danger" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_medicine" type="object" class="btn btn-sm btn-outline-danger rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Faculty 6: Humanities & Law -->
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <div class="card border-0 shadow-none rounded-3 p-3 text-center h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                                    <div class="mb-1" style="color: #7c3aed;">
+                                        <i class="fa fa-balance-scale fs-4" title="Humanities" />
+                                    </div>
+                                    <div class="fs-2 fw-bold text-dark my-1">
+                                        <field name="fac_humanities_students" readonly="1" class="fw-bold" />
+                                    </div>
+                                    <div class="fw-bold text-dark small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                        HUMANITIES &amp; LAW
+                                    </div>
+                                    <div class="small fw-semibold text-secondary mt-1" style="font-size: 0.72rem;">
+                                        <field name="fac_humanities_loans" readonly="1" class="fw-bold text-purple" /> Active Loans
+                                    </div>
+                                    <button name="action_open_faculty_humanities" type="object" class="btn btn-sm btn-outline-secondary rounded-pill mt-2 py-0 px-2 fw-bold" style="font-size: 0.7rem;">
+                                        Undergrads
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 4. ROW 3A: SCHOOL LIBRARY UNITS (School Mode)          -->
+                    <!-- ===================================================== -->
+                    <div invisible="institution_type == 'university'" class="row g-4 mb-4">
+                        <!-- Junior Library Summary Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #f0fdf4; color: #1e6042;">
+                                            <i class="fa fa-child fs-5" title="Junior Library" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">Junior Library</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">All 6 Sections</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">1. Early Years</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">2. Lower Primary</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">3. Upper Primary</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">4. Middle School</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">5. Senior</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">6. Post Senior</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Books in Catalog:</span>
+                                    <span class="fw-bold text-dark"><field name="junior_titles_count" readonly="1" class="fw-bold" /> Titles (<field name="junior_copies_count" readonly="1" class="fw-bold" /> Copies)</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Enrolled Students:</span>
+                                    <span class="fw-bold text-dark"><field name="junior_students_count" readonly="1" class="fw-bold" /> Students</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Borrowings:</span>
+                                    <span class="fw-bold" style="color: #1e6042;"><field name="junior_active_loans" readonly="1" class="fw-bold" /> Active</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Overdue Books:</span>
+                                    <span class="fw-bold text-danger"><field name="junior_overdue_loans" readonly="1" class="fw-bold" /> Overdue</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Unpaid Late Fees:</span>
+                                    <span class="fw-bold text-dark"><field name="junior_unpaid_fines" readonly="1" class="d-inline fw-bold" /></span>
+                                </div>
+                                <div class="d-flex gap-2 mt-auto">
+                                    <button name="action_view_junior_books" type="object" class="btn btn-sm w-100 fw-bold rounded-pill py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                        Junior Books
+                                    </button>
+                                    <button name="action_view_junior_loans" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #1e6042;">
+                                        Issued Books
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Senior Library Summary Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #f0fdf4; color: #1e6042;">
+                                            <i class="fa fa-graduation-cap fs-5" title="Senior Library" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">Senior Library</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">Grades 6 - 13</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">4. Middle School</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">5. Senior</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">6. Post Senior</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Books in Catalog:</span>
+                                    <span class="fw-bold text-dark"><field name="senior_titles_count" readonly="1" class="fw-bold" /> Titles (<field name="senior_copies_count" readonly="1" class="fw-bold" /> Copies)</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Enrolled Students:</span>
+                                    <span class="fw-bold text-dark"><field name="senior_students_count" readonly="1" class="fw-bold" /> Students</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Borrowings:</span>
+                                    <span class="fw-bold" style="color: #1e6042;"><field name="senior_active_loans" readonly="1" class="fw-bold" /> Active</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Overdue Books:</span>
+                                    <span class="fw-bold text-danger"><field name="senior_overdue_loans" readonly="1" class="fw-bold" /> Overdue</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Unpaid Late Fees:</span>
+                                    <span class="fw-bold text-dark"><field name="senior_unpaid_fines" readonly="1" class="d-inline fw-bold" /></span>
+                                </div>
+                                <div class="d-flex gap-2 mt-auto">
+                                    <button name="action_view_senior_books" type="object" class="btn btn-sm w-100 fw-bold rounded-pill py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                        Senior Books
+                                    </button>
+                                    <button name="action_view_senior_loans" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #1e6042;">
+                                        Issued Books
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- E-Library Summary Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #f0fdf4; color: #1e6042;">
+                                            <i class="fa fa-laptop fs-5" title="E-Library" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">E-Library Digital</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">All 6 Sections</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">1. Early Years</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">2. Lower Primary</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">3. Upper Primary</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">4. Middle School</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">5. Senior</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">6. Post Senior</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">E-Books Catalog:</span>
+                                    <span class="fw-bold text-dark"><field name="ebooks_count" readonly="1" class="fw-bold" /> Titles</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Audiobooks &amp; Media:</span>
+                                    <span class="fw-bold text-dark"><field name="audiobooks_count" readonly="1" class="fw-bold" /> Files</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Journals &amp; Periodicals:</span>
+                                    <span class="fw-bold text-dark"><field name="journals_count" readonly="1" class="fw-bold" /> Periodicals</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Digital Maps &amp; Assets:</span>
+                                    <span class="fw-bold text-dark"><field name="maps_count" readonly="1" class="fw-bold" /> Resources</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Digital Access:</span>
+                                    <span class="fw-bold" style="color: #1e6042;"><field name="elibrary_active_access" readonly="1" class="fw-bold" /> Issued</span>
+                                </div>
+                                <div class="mt-auto">
+                                    <button name="action_view_elibrary" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #1e6042;">
+                                        Open Digital Materials
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 4. ROW 3B: UNIVERSITY LIBRARY HUBS (University Mode)   -->
+                    <!-- ===================================================== -->
+                    <div invisible="institution_type != 'university'" class="row g-4 mb-4">
+                        <!-- Central Campus Library Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #bfdbfe;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #eff6ff; color: #1d4ed8;">
+                                            <i class="fa fa-university fs-5" title="Central Library" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">Central Campus Library</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #1d4ed8;">Main Hub</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.72rem;">Undergraduate &amp; Postgrad</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.72rem;">General Reference</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Books in Catalog:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_central_titles" readonly="1" class="fw-bold" /> Titles (<field name="uni_central_copies" readonly="1" class="fw-bold" /> Copies)</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Registered Undergrads:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_undergrads_count" readonly="1" class="fw-bold" /> Students</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Central Loans:</span>
+                                    <span class="fw-bold" style="color: #1d4ed8;"><field name="uni_central_loans" readonly="1" class="fw-bold" /> Active</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Overdue Loans:</span>
+                                    <span class="fw-bold text-danger"><field name="uni_central_overdue" readonly="1" class="fw-bold" /> Overdue</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Degree Programs:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_deg_prog_count" readonly="1" class="d-inline fw-bold" /> Programs</span>
+                                </div>
+                                <div class="d-flex gap-2 mt-auto">
+                                    <button name="action_view_central_books" type="object" class="btn btn-sm w-100 fw-bold rounded-pill py-2" style="border: 1.5px solid #1d4ed8; color: #1d4ed8;">
+                                        Catalog
+                                    </button>
+                                    <button name="action_view_central_loans" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #1d4ed8;">
+                                        Active Loans
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Faculty Branch Libraries Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #dce8df;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #f0fdf4; color: #1e6042;">
+                                             <i class="fa fa-sitemap fs-5" title="Faculty Branch" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">Faculty Branch Libraries</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">Departmental</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">Computing &amp; IT</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">Business &amp; Mgmt</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">Engineering</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Books &amp; Journals:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_faculty_titles" readonly="1" class="fw-bold" /> Titles (<field name="uni_faculty_copies" readonly="1" class="fw-bold" /> Copies)</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Faculties:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_faculties_count" readonly="1" class="fw-bold" /> Faculties</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Branch Loans:</span>
+                                    <span class="fw-bold" style="color: #1e6042;"><field name="uni_faculty_loans" readonly="1" class="fw-bold" /> Active</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Overdue Branch Books:</span>
+                                    <span class="fw-bold text-danger"><field name="uni_faculty_overdue" readonly="1" class="fw-bold" /> Overdue</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Lecturers &amp; Staff:</span>
+                                    <span class="fw-bold text-dark"><field name="uni_lecturers_count" readonly="1" class="d-inline fw-bold" /> Academic Staff</span>
+                                </div>
+                                <div class="d-flex gap-2 mt-auto">
+                                    <button name="action_view_faculty_books" type="object" class="btn btn-sm w-100 fw-bold rounded-pill py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                        Branch Books
+                                    </button>
+                                    <button name="action_view_faculty_loans" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #1e6042;">
+                                        Branch Loans
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Digital Research Archives Card -->
+                        <div class="col-12 col-lg-4">
+                            <div class="card shadow-sm rounded-4 h-100 p-4 bg-white" style="border: 1.5px solid #e9d5ff;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3" style="background-color: #faf5ff; color: #7e22ce;">
+                                             <i class="fa fa-laptop fs-5" title="Research" />
+                                        </div>
+                                        <h5 class="fw-bold mb-0 text-dark">Research &amp; E-Journals</h5>
+                                    </div>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1.5px solid #7e22ce;">Online Catalog</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.72rem;">IEEE &amp; Scopus</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.72rem;">Digital Theses</span>
+                                    <span class="badge rounded-pill fw-semibold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.72rem;">Conference Papers</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">E-Books &amp; Textbooks:</span>
+                                    <span class="fw-bold text-dark"><field name="ebooks_count" readonly="1" class="fw-bold" /> Titles</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Audiobooks &amp; Media:</span>
+                                    <span class="fw-bold text-dark"><field name="audiobooks_count" readonly="1" class="fw-bold" /> Files</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Journals &amp; Periodicals:</span>
+                                    <span class="fw-bold text-dark"><field name="journals_count" readonly="1" class="fw-bold" /> Periodicals</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 border-bottom border-light">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Digital Maps &amp; Assets:</span>
+                                    <span class="fw-bold text-dark"><field name="maps_count" readonly="1" class="fw-bold" /> Resources</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-2 mb-3">
+                                    <span class="fw-bold text-dark small" style="color: #334155 !important;">Active Digital Access:</span>
+                                    <span class="fw-bold" style="color: #7e22ce;"><field name="elibrary_active_access" readonly="1" class="fw-bold" /> Issued</span>
+                                </div>
+                                <div class="d-flex gap-2 mt-auto">
+                                    <button name="action_view_research_books" type="object" class="btn btn-sm w-100 fw-bold rounded-pill py-2" style="border: 1.5px solid #7e22ce; color: #7e22ce;">
+                                        Catalog
+                                    </button>
+                                    <button name="action_view_research_loans" type="object" class="btn btn-sm w-100 fw-bold rounded-pill text-white py-2" style="background-color: #7e22ce;">
+                                        Active Access
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 5. ROW 4: BATCHES DISTRIBUTION (University Mode)       -->
+                    <!-- ===================================================== -->
+                    <div invisible="institution_type != 'university'" class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" style="border: 1.5px solid #eef3ef !important;">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">
+                                <i class="fa fa-users text-primary me-1" /> Active Undergraduate Batches:
+                            </span>
+                        </div>
+                        <div class="row g-2 text-center">
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3" style="background-color: #f1f5f9; border: 1px solid #e2e8f0;">
+                                    <div class="fw-bold text-dark fs-5"><field name="uni_batch_23_count" readonly="1" /></div>
+                                    <div class="small fw-semibold text-secondary" style="font-size: 0.75rem;">Batch 23.x Undergrads</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3" style="background-color: #eff6ff; border: 1px solid #bfdbfe;">
+                                    <div class="fw-bold text-primary fs-5"><field name="uni_batch_24_count" readonly="1" /></div>
+                                    <div class="small fw-semibold text-primary" style="font-size: 0.75rem;">Batch 24.x Undergrads</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3" style="background-color: #f0fdf4; border: 1px solid #bbf7d0;">
+                                    <div class="fw-bold text-success fs-5"><field name="uni_batch_25_count" readonly="1" /></div>
+                                    <div class="small fw-semibold text-success" style="font-size: 0.75rem;">Batch 25.x Undergrads</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 rounded-3" style="background-color: #faf5ff; border: 1px solid #e9d5ff;">
+                                    <div class="fw-bold text-purple fs-5"><field name="uni_batch_26_count" readonly="1" /></div>
+                                    <div class="small fw-semibold text-purple" style="font-size: 0.75rem;">Batch 26.x Undergrads</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- 6. ROW 5: QUICK ACTIONS                                -->
+                    <!-- ===================================================== -->
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white" style="border: 1.5px solid #eef3ef !important;">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">Quick Actions:</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="action_quick_issue_book" type="object" class="btn btn-sm fw-bold rounded-pill px-3 py-2 text-white" style="background-color: #1e6042;">
+                                    <i class="fa fa-plus me-1" title="Issue" /> Issue Book
+                                </button>
+                                <button name="action_quick_add_student" type="object" class="btn btn-sm fw-bold rounded-pill px-3 py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                    <i class="fa fa-user-plus me-1" title="Student" /> Register Member
+                                </button>
+                                <button name="action_quick_add_book" type="object" class="btn btn-sm fw-bold rounded-pill px-3 py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                    <i class="fa fa-book me-1" title="Book" /> Add New Book
+                                </button>
+                                <button name="action_view_all_fines" type="object" class="btn btn-sm fw-bold rounded-pill px-3 py-2" style="border: 1.5px solid #1e6042; color: #1e6042;">
+                                    <i class="fa fa-money me-1" title="Fines" /> Late Fees &amp; Fines Desk
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action to open Executive Dashboard -->
+    <record id="action_library_dashboard" model="ir.actions.act_window">
+        <field name="name">Library Dashboard</field>
+        <field name="res_model">library.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'form_view_initial_mode': 'edit'}</field>
+    </record>
+</odoo>
