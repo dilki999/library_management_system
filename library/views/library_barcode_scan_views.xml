@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Modern Barcode Circulation Terminal Form View -->
+    <record id="view_library_barcode_scan_form" model="ir.ui.view">
+        <field name="name">library.barcode.scan.form</field>
+        <field name="model">library.barcode.scan</field>
+        <field name="arch" type="xml">
+            <form string="Circulation Terminal" class="o_library_barcode_terminal" create="0" delete="0" duplicate="0">
+                <sheet>
+                    <field name="name" invisible="1" />
+                    <field name="_barcode_scanned" widget="barcode_handler" invisible="1" />
+
+                    <!-- 1. Sleek Terminal Header -->
+                    <div class="barcode-kiosk-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center bg-primary rounded-3 text-white shadow-sm" style="width: 48px; height: 48px;">
+                                <i class="fa fa-barcode fa-2x" />
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h4 class="m-0 fw-bold text-white">Circulation Barcode Terminal</h4>
+                                    <span class="badge bg-success-subtle text-success border border-success px-2 py-1 small fw-bold d-inline-flex align-items-center gap-1">
+                                        <span class="barcode-pulse-indicator" /> Scanner Active
+                                    </span>
+                                </div>
+                                <span class="text-white-50 small">High-Speed Scanner for Student Book Issues, Returns &amp; Renewals</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div class="barcode-mode-selector-box d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm">
+                                <span class="barcode-mode-badge"><i class="fa fa-sliders me-1" />Mode:</span>
+                                <field name="mode" widget="radio" options="{'horizontal': true}" class="barcode-mode-radio-field" />
+                            </div>
+                            <button name="action_clear_session" type="object" string="Reset Session" icon="fa-refresh" class="btn btn-outline-light btn-sm fw-bold shadow-sm px-3 py-2" />
+                        </div>
+                    </div>
+
+                    <!-- 2. Prominent High-Speed Scan Bar -->
+                    <div class="barcode-scan-wrapper mb-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-auto text-primary">
+                                <i class="fa fa-barcode fa-2x" />
+                            </div>
+                            <div class="col">
+                                <field name="barcode_input" 
+                                       placeholder="Point Barcode Scanner here (Student ID Card or Book ISBN) or type and press Enter..." 
+                                       class="w-100 fs-5 fw-bold text-dark border-0 shadow-none bg-transparent" />
+                            </div>
+                            <div class="col-auto">
+                                <button name="action_process_scan" type="object" string="Process Scan" icon="fa-arrow-circle-right" class="btn btn-primary fw-bold px-3 py-2 shadow-sm" />
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-primary border-opacity-10 small text-muted">
+                            <span><i class="fa fa-lightbulb-o text-warning me-1" /> <strong>How it works:</strong> Scan Student ID Card first to borrow, or scan any Book ISBN directly to return instantly.</span>
+                            <span class="badge bg-light text-dark border px-2 py-1"><i class="fa fa-keyboard-o me-1" /> Auto-fires on Enter</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Dynamic Real-time Live Status Display Panel -->
+                    <div class="alert alert-info d-flex align-items-center mb-3 shadow-sm border-2 rounded-3" role="status" invisible="message_type != 'info'">
+                        <i class="fa fa-info-circle fa-2x me-3 text-info flex-shrink-0" />
+                        <div class="flex-grow-1">
+                            <strong class="d-block text-uppercase small text-muted">Terminal Status</strong>
+                            <span class="fs-6 fw-bold"><field name="status_message" readonly="1" /></span>
+                        </div>
+                    </div>
+                    <div class="alert alert-success d-flex align-items-center mb-3 shadow-sm border-2 rounded-3" role="status" invisible="message_type != 'success'">
+                        <i class="fa fa-check-circle fa-2x me-3 text-success flex-shrink-0" />
+                        <div class="flex-grow-1">
+                            <strong class="d-block text-uppercase small text-success">Transaction Successful</strong>
+                            <span class="fs-6 fw-bold text-success-emphasis"><field name="status_message" readonly="1" /></span>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center mb-3 shadow-sm border-2 rounded-3" role="status" invisible="message_type != 'warning'">
+                        <i class="fa fa-exclamation-triangle fa-2x me-3 text-warning flex-shrink-0" />
+                        <div class="flex-grow-1">
+                            <strong class="d-block text-uppercase small text-warning">Notice</strong>
+                            <span class="fs-6 fw-bold text-warning-emphasis"><field name="status_message" readonly="1" /></span>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger d-flex align-items-center mb-3 shadow-sm border-2 rounded-3" role="status" invisible="message_type != 'danger'">
+                        <i class="fa fa-ban fa-2x me-3 text-danger flex-shrink-0" />
+                        <div class="flex-grow-1">
+                            <strong class="d-block text-uppercase small text-danger">Action Blocked</strong>
+                            <span class="fs-6 fw-bold text-danger-emphasis"><field name="status_message" readonly="1" /></span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Two Side-by-Side Circulation Cards (Student Profile & Book Details) -->
+                    <div class="row g-3 mb-3">
+                        <!-- Left: Student Profile Card -->
+                        <div class="col-md-6">
+                            <div class="barcode-panel-card h-100">
+                                <div class="barcode-panel-header d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa fa-user-circle text-primary fs-5" />
+                                        <span class="fw-bold text-dark">Active Student Profile</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-secondary-subtle text-secondary border px-2 py-1" invisible="member_id">No Student</span>
+                                        <span class="badge bg-success-subtle text-success border border-success px-2 py-1 fw-bold" invisible="not member_id or member_state == 'blocked'">Active</span>
+                                        <span class="badge bg-danger text-white px-2 py-1 fw-bold" invisible="not member_id or member_state != 'blocked'">BLOCKED</span>
+                                        <button name="action_clear_student" type="object" string="Clear" class="btn btn-outline-danger btn-xs py-0 px-2 fw-bold" invisible="not member_id" title="Clear this student" />
+                                    </div>
+                                </div>
+                                <div class="barcode-card-body p-3">
+                                    <!-- Loaded Student View -->
+                                    <div invisible="not member_id">
+                                        <div class="d-flex gap-3 align-items-center mb-3">
+                                            <field name="member_image" widget="image" class="rounded-circle border shadow-sm" options="{'size': [65, 65]}" />
+                                            <div class="flex-grow-1">
+                                                <h5 class="fw-bold text-dark m-0"><field name="member_name" readonly="1" /></h5>
+                                                <div class="d-flex gap-2 align-items-center flex-wrap mt-1">
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                        <i class="fa fa-id-card me-1" />ID: <field name="student_id_number" readonly="1" class="d-inline fw-bold ms-1" />
+                                                    </span>
+                                                    <span class="badge bg-info-subtle text-dark border border-info-subtle px-2 py-1">
+                                                        <i class="fa fa-credit-card me-1" />Card: <field name="member_number" readonly="1" class="d-inline fw-bold ms-1" />
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 pt-2 border-top small bg-light p-2 rounded-2">
+                                            <div class="col-6">
+                                                <span class="text-muted d-block">Grade &amp; Class:</span>
+                                                <strong class="text-dark"><field name="member_grade" readonly="1" /> - <field name="member_class_section" readonly="1" /></strong>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="text-muted d-block">Active Loans:</span>
+                                                <strong class="text-primary fs-6"><field name="member_active_loans" readonly="1" /></strong>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="text-muted d-block">Unpaid Fines:</span>
+                                                <strong class="text-danger fs-6">Rs. <field name="member_unpaid_fines" readonly="1" /></strong>
+                                            </div>
+                                        </div>
+                                        <div class="alert alert-danger p-2 mt-2 mb-0 small fw-bold" invisible="not member_blocked_reason">
+                                            <i class="fa fa-exclamation-circle me-1" /> Blocked Reason: <field name="member_blocked_reason" readonly="1" />
+                                        </div>
+                                    </div>
+                                    <!-- Empty Student State with Manual Search Picker -->
+                                    <div invisible="member_id" class="text-center py-3">
+                                        <i class="fa fa-id-card-o fa-3x text-secondary opacity-50 mb-2" />
+                                        <p class="text-muted small mb-2">Scan Student ID Barcode Card, or select student manually:</p>
+                                        <field name="member_id" placeholder="🔍 Search student by name or ID..." options="{'no_create': True}" class="w-100" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Book Details Card -->
+                        <div class="col-md-6">
+                            <div class="barcode-panel-card h-100">
+                                <div class="barcode-panel-header d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa fa-book text-primary fs-5" />
+                                        <span class="fw-bold text-dark">Last Scanned Book</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-secondary-subtle text-secondary border px-2 py-1" invisible="book_id">No Book</span>
+                                        <span class="badge bg-success-subtle text-success border border-success px-2 py-1 fw-bold" invisible="not book_id or book_available_qty &lt;= 0">In Stock</span>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1 fw-bold" invisible="not book_id or book_available_qty &gt; 0">Out of Stock</span>
+                                        <button name="action_clear_book" type="object" string="Clear" class="btn btn-outline-danger btn-xs py-0 px-2 fw-bold" invisible="not book_id" title="Clear this book" />
+                                    </div>
+                                </div>
+                                <div class="barcode-card-body p-3">
+                                    <!-- Loaded Book View -->
+                                    <div invisible="not book_id">
+                                        <div class="d-flex gap-3 align-items-center mb-3">
+                                            <field name="book_cover" widget="image" class="rounded border shadow-sm" options="{'size': [50, 70]}" />
+                                            <div class="flex-grow-1">
+                                                <h5 class="fw-bold text-dark m-0"><field name="book_title" readonly="1" /></h5>
+                                                <span class="text-muted small d-block mb-1" invisible="not book_author">Author: <strong class="text-dark"><field name="book_author" readonly="1" /></strong></span>
+                                                <div class="d-flex gap-2 align-items-center flex-wrap">
+                                                    <span class="badge bg-light text-dark border">
+                                                        <i class="fa fa-barcode me-1" />ISBN: <field name="book_isbn" readonly="1" class="d-inline ms-1" />
+                                                    </span>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" invisible="not book_category">
+                                                        <field name="book_category" readonly="1" class="d-inline" />
+                                                    </span>
+                                                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle fw-bold" invisible="not book_price">
+                                                        Price: Rs. <field name="book_price" readonly="1" class="d-inline" />
+                                                    </span>
+                                                    <span class="badge bg-info-subtle text-info border border-info-subtle" invisible="not book_language">
+                                                        <field name="book_language" readonly="1" class="d-inline" />
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 pt-2 border-top small bg-light p-2 rounded-2">
+                                            <div class="col-6">
+                                                <span class="text-muted d-block">Available in Library:</span>
+                                                <strong class="text-success fs-6"><field name="book_available_qty" readonly="1" /> Copies</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <span class="text-muted d-block">Total Inventory:</span>
+                                                <strong class="text-dark fs-6"><field name="book_total_qty" readonly="1" /> Copies</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Empty Book State with Manual Search Picker -->
+                                    <div invisible="book_id" class="text-center py-3">
+                                        <i class="fa fa-barcode fa-3x text-secondary opacity-50 mb-2" />
+                                        <p class="text-muted small mb-2">Scan Book ISBN Barcode, or select book manually:</p>
+                                        <field name="book_id" placeholder="🔍 Search book by title or ISBN..." options="{'no_create': True}" class="w-100" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Session Transaction Log Card -->
+                    <div class="barcode-panel-card">
+                        <div class="barcode-panel-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa fa-history text-primary fs-5" />
+                                <h6 class="fw-bold text-dark m-0">
+                                    Current Session Log 
+                                    <span class="badge bg-primary rounded-pill ms-2"><field name="session_items_count" readonly="1" class="d-inline text-white" /> items</span>
+                                </h6>
+                            </div>
+                            <span class="text-muted small">Real-time log of scanned issues &amp; returns</span>
+                        </div>
+                        <div class="p-2">
+                            <field name="scan_line_ids" readonly="1">
+                                <list decoration-success="status == 'success'" decoration-danger="status == 'failed'">
+                                    <field name="timestamp" string="Time" widget="datetime" />
+                                    <field name="action_type" widget="badge" 
+                                           decoration-success="action_type == 'issue'" 
+                                           decoration-info="action_type == 'return'" 
+                                           decoration-warning="action_type == 'renew'" />
+                                    <field name="book_title" string="Book" class="fw-bold text-dark" />
+                                    <field name="member_name" string="Student" class="fw-bold" />
+                                    <field name="fine_amount" string="Fine (Rs.)" optional="show" />
+                                    <field name="status" widget="badge" decoration-success="status == 'success'" decoration-danger="status == 'failed'" />
+                                    <field name="notes" string="Transaction Notes" />
+                                </list>
+                            </field>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Barcode Scan Window Action -->
+    <record id="action_library_barcode_scan" model="ir.actions.act_window">
+        <field name="name">Circulation Terminal</field>
+        <field name="res_model">library.barcode.scan</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'form_view_initial_mode': 'edit'}</field>
+    </record>
+</odoo>

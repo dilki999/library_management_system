@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ambition List View -->
+    <record id="view_library_ambition_tree" model="ir.ui.view">
+        <field name="name">library.ambition.list</field>
+        <field name="model">library.ambition</field>
+        <field name="arch" type="xml">
+            <list string="Career Ambitions &amp; Goals">
+                <field name="code" />
+                <field name="icon" string="Icon" />
+                <field name="name" string="Career Ambition" class="fw-bold text-dark" />
+                <field name="category_ids" widget="many2many_tags" string="Linked Book Categories" />
+                <field name="book_count" string="Recommended Books" class="fw-bold text-primary" />
+                <field name="student_count" string="Aspiring Students" class="fw-bold text-success" />
+                <button name="action_view_ambition_books" type="object" string="View Books" class="btn btn-sm btn-outline-primary" invisible="book_count == 0" />
+                <button name="action_view_ambition_students" type="object" string="View Students" class="btn btn-sm btn-primary" invisible="student_count == 0" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Ambition Form View -->
+    <record id="view_library_ambition_form" model="ir.ui.view">
+        <field name="name">library.ambition.form</field>
+        <field name="model">library.ambition</field>
+        <field name="arch" type="xml">
+            <form string="Career Ambition &amp; Goal">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_ambition_books" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="book_count" widget="statinfo" string="Recommended Books" />
+                        </button>
+                        <button name="action_view_ambition_students" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students" />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Career Ambition" />
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="icon" placeholder="Icon or Emoji (e.g. , )" style="width: 70px;" class="fs-4 text-center" />
+                            <h1 class="flex-grow-1 m-0">
+                                <field name="name" placeholder="e.g. Doctor, Healthcare, Software Engineer, IT..." />
+                            </h1>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Career Information">
+                            <field name="code" placeholder="e.g. AMB-DOC, AMB-SE" />
+                        </group>
+                        <group string="Inventory Linkage">
+                            <field name="category_ids" widget="many2many_tags" placeholder="Select categories matching this career..." />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Linked Book Categories" name="categories">
+                            <field name="category_ids" placeholder="Select book categories to recommend for this career ambition...">
+                                <list>
+                                    <field name="code" />
+                                    <field name="name" string="Category Name" />
+                                    <field name="book_count" string="Book Titles" />
+                                    <field name="available_copies_count" string="Available Stock" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Students Aspiring for this Career" name="students">
+                            <field name="member_ids" readonly="1">
+                                <list>
+                                    <field name="student_id_number" string="Student ID" />
+                                    <field name="name" string="Student Name" />
+                                    <field name="student_class" string="Class" />
+                                    <field name="active_borrow_count" string="Active Loans" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Career Guidance &amp; Description" name="description">
+                            <field name="description" placeholder="Add career guidance, overview, and educational pathway notes..." />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Ambition Kanban View -->
+    <record id="view_library_ambition_kanban" model="ir.ui.view">
+        <field name="name">library.ambition.kanban</field>
+        <field name="model">library.ambition</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="code" />
+                <field name="icon" />
+                <field name="book_count" />
+                <field name="student_count" />
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click p-3 rounded border bg-white shadow-sm mb-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fs-2 me-2"><t t-out="record.icon.value or ''" /></span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary fw-bold" invisible="not code">
+                                    <t t-out="record.code.value" />
+                                </span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2"><t t-out="record.name.value" /></h5>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                                <span class="text-primary fw-bold">
+                                    <i class="fa fa-book me-1" title="Books" /> <t t-out="record.book_count.value" />Books
+                                </span>
+                                <span class="text-success fw-bold">
+                                    <i class="fa fa-users me-1" title="Students" /> <t t-out="record.student_count.value" />Students
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Ambition Search View -->
+    <record id="view_library_ambition_search" model="ir.ui.view">
+        <field name="name">library.ambition.search</field>
+        <field name="model">library.ambition</field>
+        <field name="arch" type="xml">
+            <search string="Search Career Ambitions">
+                <field name="name" string="Ambition / Code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" />
+                <field name="category_ids" string="Category" />
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_library_ambition" model="ir.actions.act_window">
+        <field name="name">Career Ambition &amp; Interest</field>
+        <field name="res_model">library.ambition</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_library_ambition_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new Career Ambition / Student Goal!
+            </p>
+            <p>
+                Map student dreams and career paths to recommended library book categories and physical inventory books.
+            </p>
+        </field>
+    </record>
+</odoo>

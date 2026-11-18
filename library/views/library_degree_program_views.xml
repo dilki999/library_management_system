@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Degree Program List View -->
+    <record id="view_library_degree_program_tree" model="ir.ui.view">
+        <field name="name">library.degree.program.list</field>
+        <field name="model">library.degree.program</field>
+        <field name="arch" type="xml">
+            <list string="Degree Programs" editable="bottom">
+                <field name="code" string="Code" class="fw-bold text-primary" />
+                <field name="name" string="Degree Program Name" class="fw-bold text-dark" />
+                <field name="university_id" string="University" options="{'no_create': True}" />
+                <field name="department_id" string="Faculty" options="{'no_create': True}" />
+                <field name="degree_level" string="Level" widget="badge" 
+                       decoration-primary="degree_level == 'undergraduate'"
+                       decoration-success="degree_level == 'postgraduate'"
+                       decoration-warning="degree_level == 'doctorate'"
+                       decoration-info="degree_level == 'diploma'" />
+                <field name="duration_years" string="Duration (Yrs)" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Degree Program Form View -->
+    <record id="view_library_degree_program_form" model="ir.ui.view">
+        <field name="name">library.degree.program.form</field>
+        <field name="model">library.degree.program</field>
+        <field name="arch" type="xml">
+            <form string="Degree Program">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Degree Program Name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. BSc (Hons) in Software Engineering" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Academic Information">
+                            <field name="code" placeholder="e.g. SE, CS, BM" />
+                            <field name="university_id" string="University" options="{'no_create': True}" />
+                            <field name="department_id" string="Faculty" options="{'no_create': True}" />
+                        </group>
+                        <group string="Program Specifications">
+                            <field name="degree_level" widget="selection" />
+                            <field name="duration_years" />
+                            <field name="active" widget="boolean_toggle" />
+                        </group>
+                    </group>
+                    <group string="Specialization &amp; Description">
+                        <field name="description" placeholder="Degree specializations, majors, awarding body..." nolabel="1" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Degree Program Search View -->
+    <record id="view_library_degree_program_search" model="ir.ui.view">
+        <field name="name">library.degree.program.search</field>
+        <field name="model">library.degree.program</field>
+        <field name="arch" type="xml">
+            <search string="Search Degree Programs">
+                <field name="name" string="Degree Name" />
+                <field name="code" string="Code" />
+                <field name="university_id" string="University" />
+                <field name="department_id" string="Faculty" />
+                <filter string="University" name="group_university" context="{'group_by': 'university_id'}" />
+                <filter string="Faculty" name="group_faculty" context="{'group_by': 'department_id'}" />
+            </search>
+        </field>
+    </record>
+
+    <!-- Degree Program Action -->
+    <record id="action_library_degree_program" model="ir.actions.act_window">
+        <field name="name">Degree Programs</field>
+        <field name="res_model">library.degree.program</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_degree_program_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new University Degree Program
+            </p>
+        </field>
+    </record>
+</odoo>

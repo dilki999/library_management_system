@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List / Tree View (Odoo 19 compliant <list>) -->
+    <record id="view_library_asset_tree" model="ir.ui.view">
+        <field name="name">library.asset.list</field>
+        <field name="model">library.asset</field>
+        <field name="arch" type="xml">
+            <list string="Library Assets &amp; Equipment" decoration-warning="status == 'maintenance'" decoration-danger="status == 'retired'" decoration-info="status == 'in_storage'">
+                <field name="currency_id" column_invisible="True" />
+                <field name="asset_code" string="Asset Tag" class="fw-bold text-primary" />
+                <field name="name" string="Asset Name" class="fw-bold text-dark" />
+                <field name="asset_type" widget="badge" string="Category"
+                       decoration-info="asset_type == 'computer'"
+                       decoration-primary="asset_type == 'network'"
+                       decoration-success="asset_type == 'printer_scanner'"
+                       decoration-warning="asset_type == 'barcode_rfid'" />
+                <field name="brand" string="Brand" optional="show" />
+                <field name="model_name" string="Model / Package" optional="show" />
+                <field name="network_speed" string="Speed / Bandwidth" optional="show" invisible="asset_type != 'network'" />
+                <field name="service_provider" string="Provider" optional="show" invisible="asset_type != 'network'" />
+                <field name="location" string="Location / Room" class="fw-bold" />
+                <field name="serial_number" string="Serial / Account No" optional="show" />
+                <field name="custodian_id" string="Custodian" optional="hide" />
+                <field name="monthly_fee" string="Monthly Fee (Rs.)" optional="show" sum="Total Monthly Fees" />
+                <field name="cost_price" string="Cost (Rs.)" optional="hide" sum="Total Asset Cost" />
+                <field name="status" widget="badge" string="Status"
+                       decoration-success="status == 'operational'"
+                       decoration-warning="status == 'maintenance'"
+                       decoration-info="status == 'in_storage'"
+                       decoration-danger="status == 'retired'" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_library_asset_form" model="ir.ui.view">
+        <field name="name">library.asset.form</field>
+        <field name="model">library.asset</field>
+        <field name="arch" type="xml">
+            <form string="Library Asset &amp; Equipment">
+                <header>
+                    <field name="status" widget="statusbar" statusbar_visible="operational,maintenance,in_storage,retired" options="{'clickable': '1'}" />
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [110, 110]}" />
+                    <div class="oe_title">
+                        <label for="asset_code" class="oe_edit_only" string="Asset Tag / Reference" />
+                        <h2>
+                            <field name="asset_code" readonly="1" class="text-primary fw-bold" />
+                        </h2>
+                        <label for="name" class="oe_edit_only" string="Asset Name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Student Research Desktop PC - 01, Dialog Fiber Package..." />
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Asset Identification">
+                            <field name="asset_type" widget="selection" class="fw-bold text-primary" />
+                            <field name="brand" placeholder="e.g. Dell, HP, Dialog, SLT, Canon" />
+                            <field name="model_name" placeholder="e.g. OptiPlex 7090, 100Mbps Unlimited" />
+                            <field name="serial_number" placeholder="Serial Number or Service Account No..." />
+                            <field name="location" placeholder="e.g. Digital Resource Center, Counter 1..." />
+                            <field name="department_id" placeholder="Associated Section..." />
+                            <field name="custodian_id" />
+                        </group>
+
+                        <group string="Procurement &amp; Financials">
+                            <field name="currency_id" invisible="1" />
+                            <field name="purchase_date" string="Purchase / Activation Date" />
+                            <field name="warranty_date" string="Warranty / Renewal Date" />
+                            <field name="cost_price" string="Purchase Cost" />
+                            <field name="monthly_fee" string="Monthly Subscription / Fee" />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+
+                    <!-- Dynamic Details for Internet & Networking Packages -->
+                    <group string="Internet Package &amp; Network Configuration" invisible="asset_type != 'network'">
+                        <group>
+                            <field name="service_provider" placeholder="e.g. SLT Mobitel, Dialog Axiata..." />
+                            <field name="network_speed" placeholder="e.g. 100 Mbps Unlimited Fiber, 60 GB Monthly..." />
+                        </group>
+                        <group>
+                            <field name="ip_address" placeholder="e.g. 192.168.1.1 or Static IP" />
+                            <field name="mac_address" placeholder="e.g. AA:BB:CC:DD:EE:FF" />
+                        </group>
+                    </group>
+
+                    <!-- Dynamic Details for Computers & Workstations -->
+                    <group string="Computer Hardware Specifications" invisible="asset_type != 'computer'">
+                        <field name="specifications" placeholder="e.g. Intel Core i5 11th Gen, 16GB DDR4 RAM, 512GB NVMe SSD, Windows 11 Pro, 24-inch IPS Monitor..." />
+                    </group>
+
+                    <notebook>
+                        <page string="Maintenance Log &amp; Remarks">
+                            <field name="notes" placeholder="Enter service history, maintenance agreements, login notes, or warranty terms..." />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_library_asset_kanban" model="ir.ui.view">
+        <field name="name">library.asset.kanban</field>
+        <field name="model">library.asset</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="asset_code" />
+                <field name="asset_type" />
+                <field name="brand" />
+                <field name="location" />
+                <field name="status" />
+                <field name="image" />
+                <templates>
+                    <t t-name="card" class="p-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <aside style="width: 50px; height: 50px;" class="flex-shrink-0">
+                                <field name="image" widget="image" class="w-100 h-100 rounded border" options="{'img_class': 'object-fit-cover w-100 h-100'}" />
+                            </aside>
+                            <main class="flex-grow-1 overflow-hidden">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0 small fw-bold">
+                                        <t t-out="record.asset_code.value" />
+                                    </span>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'operational'"
+                                           decoration-warning="status == 'maintenance'"
+                                           decoration-danger="status == 'retired'" />
+                                </div>
+                                <div class="fw-bold text-dark text-truncate" t-att-title="record.name.value">
+                                    <t t-out="record.name.value" />
+                                </div>
+                                <div class="text-muted small text-truncate">
+                                    <i class="fa fa-map-marker text-danger me-1" title="Location" />
+                                    <t t-out="record.location.value" />
+                                </div>
+                            </main>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_library_asset_search" model="ir.ui.view">
+        <field name="name">library.asset.search</field>
+        <field name="model">library.asset</field>
+        <field name="arch" type="xml">
+            <search string="Search Library Assets">
+                <field name="name" string="Asset Name, Code, Serial or Brand" 
+                       filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('asset_code', 'ilike', self), ('serial_number', 'ilike', self), ('brand', 'ilike', self), ('model_name', 'ilike', self)]" />
+                <field name="asset_code" string="Asset Tag" />
+                <field name="location" string="Location" />
+                <field name="brand" string="Brand" />
+                <field name="service_provider" string="Provider" />
+                
+                <separator/>
+                <filter string="Operational" name="filter_operational" domain="[('status', '=', 'operational')]" />
+                <filter string="Under Maintenance" name="filter_maintenance" domain="[('status', '=', 'maintenance')]" />
+                <filter string="In Storage / Spare" name="filter_storage" domain="[('status', '=', 'in_storage')]" />
+                <separator/>
+                <filter string="Computers &amp; Terminals" name="filter_computers" domain="[('asset_type', '=', 'computer')]" />
+                <filter string="Internet &amp; Networking" name="filter_network" domain="[('asset_type', '=', 'network')]" />
+                <filter string="Printers &amp; Photocopiers" name="filter_printers" domain="[('asset_type', '=', 'printer_scanner')]" />
+                <filter string="Barcode &amp; RFID" name="filter_barcode" domain="[('asset_type', '=', 'barcode_rfid')]" />
+                <filter string="Furniture &amp; Shelves" name="filter_furniture" domain="[('asset_type', '=', 'furniture')]" />
+                
+                <group name="groupby">
+                    <filter string="Asset Category" name="group_type" context="{'group_by': 'asset_type'}" />
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}" />
+                    <filter string="Location" name="group_location" context="{'group_by': 'location'}" />
+                    <filter string="Brand / Provider" name="group_brand" context="{'group_by': 'brand'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window Action: Library Assets (List view by default) -->
+    <record id="action_library_asset" model="ir.actions.act_window">
+        <field name="name">Library Assets</field>
+        <field name="res_model">library.asset</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_library_asset_search" />
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register computers, internet packages, scanners, printers, and library equipment!
+            </p>
+        </field>
+    </record>
+</odoo>

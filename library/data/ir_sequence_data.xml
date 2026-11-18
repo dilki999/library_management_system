@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequence for Library Member Card -->
+        <record id="seq_library_member" model="ir.sequence">
+            <field name="name">Library Member Sequence</field>
+            <field name="code">library.member</field>
+            <field name="prefix">LIB-MEM-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False" />
+        </record>
+
+        <!-- Sequence for Student ID / Index No -->
+        <record id="seq_library_student_id" model="ir.sequence">
+            <field name="name">Library Student ID Sequence</field>
+            <field name="code">library.student.id</field>
+            <field name="prefix">STU-%(year)s-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False" />
+        </record>
+
+        <!-- Sequence for Library Borrow Reference -->
+        <record id="seq_library_borrow" model="ir.sequence">
+            <field name="name">Library Issue Book Sequence</field>
+            <field name="code">library.borrow</field>
+            <field name="prefix">REG/%(year)s/%(month)s/%(day)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False" />
+        </record>
+        <!-- Sequence for Library Asset Tag -->
+        <record id="seq_library_asset" model="ir.sequence">
+            <field name="name">Library Asset Tag Sequence</field>
+            <field name="code">library.asset</field>
+            <field name="prefix">AST-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False" />
+        </record>
+    </data>
+</odoo>

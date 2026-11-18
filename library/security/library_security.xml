@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Student Role (Read-only catalog & own loans) -->
+    <record id="group_library_student" model="res.groups">
+        <field name="name">Library: Student</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
+    <!-- 2. Librarian (Officer) Role (Manage books, loans, members, stock) -->
+    <record id="group_library_user" model="res.groups">
+        <field name="name">Library: Librarian / Officer</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
+    <!-- 3. Library Head / Manager Role (Full Administrator) -->
+    <record id="group_library_manager" model="res.groups">
+        <field name="name">Library: Administrator / Head</field>
+        <field name="implied_ids" eval="[(4, ref('group_library_user'))]" />
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]" />
+    </record>
+
+    <!-- 4. Mode Group: School Library Mode Access -->
+    <record id="group_library_school_mode" model="res.groups">
+        <field name="name">Library: School Library Mode</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]" />
+    </record>
+
+    <!-- 5. Mode Group: University Library Mode Access -->
+    <record id="group_library_university_mode" model="res.groups">
+        <field name="name">Library: University Library Mode</field>
+    </record>
+
+    <!-- Record Rules -->
+    <!-- Rule: Students can only view their own borrow loans -->
+    <record id="library_borrow_rule_student" model="ir.rule">
+        <field name="name">Library Borrow: Student own loans only</field>
+        <field name="model_id" ref="model_library_borrow" />
+        <field name="domain_force">['|', '|', ('user_id', '=', user.id), ('member_id.user_id', '=', user.id), ('member_id.email', '=', user.login)]</field>
+        <field name="groups" eval="[(4, ref('group_library_student'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+
+    <!-- Rule: Librarian / Manager can see all loans -->
+    <record id="library_borrow_rule_librarian" model="ir.rule">
+        <field name="name">Library Borrow: Librarian see all loans</field>
+        <field name="model_id" ref="model_library_borrow" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_library_user')), (4, ref('group_library_manager'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <!-- Rule: Students can only view their own member profile -->
+    <record id="library_member_rule_student" model="ir.rule">
+        <field name="name">Library Member: Student own profile only</field>
+        <field name="model_id" ref="model_library_member" />
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('email', '=', user.login)]</field>
+        <field name="groups" eval="[(4, ref('group_library_student'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+
+    <!-- Rule: Librarian / Manager can see all members -->
+    <record id="library_member_rule_librarian" model="ir.rule">
+        <field name="name">Library Member: Librarian see all members</field>
+        <field name="model_id" ref="model_library_member" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_library_user')), (4, ref('group_library_manager'))]" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+</odoo>

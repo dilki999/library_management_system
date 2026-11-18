@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Institution / School List View -->
+    <record id="view_library_school_list" model="ir.ui.view">
+        <field name="name">library.school.list</field>
+        <field name="model">library.school</field>
+        <field name="arch" type="xml">
+            <list string="Institutions &amp; Organizations" decoration-muted="not active">
+                <field name="image" widget="image" options="{'size': [32, 32]}" optional="show" string="Logo" />
+                <field name="code" string="Code" optional="show" class="fw-bold text-primary" />
+                <field name="name" string="Institution Name" class="fw-bold fs-6" />
+                <field name="institution_type" string="Category" widget="badge" 
+                       decoration-success="institution_type == 'private_school'" 
+                       decoration-info="institution_type == 'university'" 
+                       decoration-warning="institution_type == 'public_library'" 
+                       decoration-primary="institution_type == 'school'" />
+                <field name="principal_name" string="Head / Principal / Director" optional="show" />
+                <field name="phone" string="Phone" optional="show" />
+                <field name="email" string="Email" optional="show" />
+                <field name="member_count" string="Enrolled Members" widget="badge" decoration-info="member_count > 0" />
+                <field name="active" widget="boolean_toggle" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Institution / School Form View -->
+    <record id="view_library_school_form" model="ir.ui.view">
+        <field name="name">library.school.form</field>
+        <field name="model">library.school</field>
+        <field name="arch" type="xml">
+            <form string="Institution">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(library.action_library_member)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-users"
+                                context="{'search_default_school_id': id}">
+                            <field name="member_count" widget="statinfo" string="Members" />
+                        </button>
+                        <button name="%(library.action_library_degree_program)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-graduation-cap"
+                                invisible="institution_type not in ('university', 'institute')"
+                                context="{'search_default_university_id': id, 'default_university_id': id}">
+                            <field name="degree_program_count" widget="statinfo" string="Degree Programs" />
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image', 'size': [110, 110]}" />
+                    <div class="oe_title">
+                        <label for="name" string="Institution Name" class="oe_edit_only fw-bold" />
+                        <h1 class="d-flex align-items-center gap-2">
+                            <field name="name" placeholder="e.g. ILMA International Girls' School, University of Colombo, Public Library..." />
+                        </h1>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-bold">
+                                Code: <field name="code" placeholder="e.g. ILMA / UOC" class="d-inline fw-bold ms-1" />
+                            </span>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Category &amp; Administration">
+                            <field name="institution_type" widget="selection" />
+                            <field name="principal_name" placeholder="Principal, Vice Chancellor, Director, or Head" />
+                            <field name="phone" widget="phone" placeholder="+94 11 234 5678" />
+                            <field name="email" widget="email" placeholder="info@institution.lk" />
+                            <field name="active" />
+                        </group>
+                        <group string="Location &amp; Address">
+                            <field name="address" placeholder="Street, City, Postal Code..." />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Degree Programs" name="degree_programs_page" invisible="institution_type not in ('university', 'institute')">
+                            <field name="degree_program_ids" context="{'default_university_id': id}">
+                                <list string="Degree Programs" editable="bottom">
+                                    <field name="code" string="Code" class="fw-bold" />
+                                    <field name="name" string="Degree Program Name" class="fw-bold" />
+                                    <field name="department_id" string="Faculty" />
+                                    <field name="degree_level" string="Level" widget="badge" />
+                                    <field name="duration_years" string="Duration (Yrs)" />
+                                    <field name="active" widget="boolean_toggle" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Enrolled Members / Students" name="students_page">
+                            <field name="member_ids" readonly="1">
+                                <list string="Enrolled Members" limit="15">
+                                    <field name="member_number" string="Card No" />
+                                    <field name="student_id_number" string="ID / Reg No" />
+                                    <field name="name" string="Name" />
+                                    <field name="department_id" string="Department / Section" />
+                                    <field name="grade" string="Grade / Batch" />
+                                    <field name="class_section" string="Class / Room" />
+                                    <field name="state" widget="badge" decoration-success="state == 'active'" decoration-danger="state in ['expired', 'blocked']" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Institution / School Search View -->
+    <record id="view_library_school_search" model="ir.ui.view">
+        <field name="name">library.school.search</field>
+        <field name="model">library.school</field>
+        <field name="arch" type="xml">
+            <search string="Search Institutions">
+                <field name="name" string="Institution Name" />
+                <field name="code" string="Code" />
+                <field name="institution_type" string="Category" />
+                <field name="principal_name" string="Head / Principal" />
+                
+                <separator/>
+                <filter string="Government / Public Schools" name="filter_public_schools" domain="[('institution_type', '=', 'school')]" />
+                <filter string="Private &amp; International Schools" name="filter_private_schools" domain="[('institution_type', '=', 'private_school')]" />
+                <filter string="Universities &amp; Campuses" name="filter_universities" domain="[('institution_type', '=', 'university')]" />
+                <filter string="Public &amp; National Libraries" name="filter_public_libraries" domain="[('institution_type', '=', 'public_library')]" />
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]" />
+
+                <group name="groupby">
+                    <filter string="Category / Type" name="group_by_institution_type" context="{'group_by': 'institution_type'}" />
+                </group>
+
+                <searchpanel>
+                    <field name="institution_type" string="Category" icon="fa-building-o" enable_counters="1" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- Institution Action (General) -->
+    <record id="action_library_school" model="ir.actions.act_window">
+        <field name="name">Institutions &amp; Organizations</field>
+        <field name="res_model">library.school</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_library_school_search" />
+        <field name="context">{'search_default_group_by_institution_type': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add Universities, Government Schools, Private Schools, and Public Libraries to manage multi-institution memberships!
+            </p>
+        </field>
+    </record>
+
+    <!-- School Action (School Mode) -->
+    <record id="action_library_school_schools" model="ir.actions.act_window">
+        <field name="name">Schools</field>
+        <field name="res_model">library.school</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('institution_type', 'in', ('school', 'private_school'))]</field>
+        <field name="context">{'default_institution_type': 'school'}</field>
+        <field name="search_view_id" ref="view_library_school_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage School profiles and campus branches!
+            </p>
+        </field>
+    </record>
+
+    <!-- University Action (University Mode) -->
+    <record id="action_library_school_universities" model="ir.actions.act_window">
+        <field name="name">Universities &amp; Campuses</field>
+        <field name="res_model">library.school</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('institution_type', 'in', ('university', 'institute'))]</field>
+        <field name="context">{'default_institution_type': 'university'}</field>
+        <field name="search_view_id" ref="view_library_school_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage Universities, Campuses, and Higher Education Institutes!
+            </p>
+        </field>
+    </record>
+</odoo>

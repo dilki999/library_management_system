@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Author List View -->
+    <record id="view_library_author_tree" model="ir.ui.view">
+        <field name="name">library.author.list</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <list string="Authors">
+                <field name="name" />
+                <field name="born_date" />
+                <field name="book_count" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Author Kanban View -->
+    <record id="view_library_author_kanban" model="ir.ui.view">
+        <field name="name">library.author.kanban</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="book_count" />
+                <field name="image" />
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full" style="width: 55px; min-width: 55px; height: 55px;">
+                            <field name="image" widget="image" class="w-100 h-100 m-0" options="{'img_class': 'rounded-circle object-fit-cover w-100 h-100 border shadow-sm'}" />
+                        </aside>
+                        <main class="ps-2 flex-grow-1">
+                            <strong class="o_kanban_record_title fs-6"><field name="name" /></strong>
+                            <div class="text-muted small"><field name="book_count" /> Book(s)</div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Author Form View -->
+    <record id="view_library_author_form" model="ir.ui.view">
+        <field name="name">library.author.form</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <form string="Author">
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [100, 100]}" />
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Author Name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. J.K. Rowling, Arthur Conan Doyle" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="born_date" />
+                            <field name="death_date" />
+                        </group>
+                        <group>
+                            <field name="book_count" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Biography">
+                            <field name="biography" placeholder="Author biography..." />
+                        </page>
+                        <page string="Books Written">
+                            <field name="book_ids">
+                                <list>
+                                    <field name="name" />
+                                    <field name="isbn" />
+                                    <field name="state" />
+                                    <field name="available_qty" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Author Search View -->
+    <record id="view_library_author_search" model="ir.ui.view">
+        <field name="name">library.author.search</field>
+        <field name="model">library.author</field>
+        <field name="arch" type="xml">
+            <search string="Search Authors">
+                <field name="name" />
+            </search>
+        </field>
+    </record>
+
+    <!-- Author Action -->
+    <record id="action_library_author" model="ir.actions.act_window">
+        <field name="name">Authors</field>
+        <field name="res_model">library.author</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add book authors to your library catalog!
+            </p>
+        </field>
+    </record>
+</odoo>

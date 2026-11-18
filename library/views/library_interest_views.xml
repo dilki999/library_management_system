@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Interest List View -->
+    <record id="view_library_interest_tree" model="ir.ui.view">
+        <field name="name">library.interest.list</field>
+        <field name="model">library.interest</field>
+        <field name="arch" type="xml">
+            <list string="Favorite Side Career Ambitions &amp; Passions">
+                <field name="code" />
+                <field name="icon" string="Icon" />
+                <field name="name" string="Career Ambition &amp; Passion" class="fw-bold text-dark" />
+                <field name="grade_level" widget="badge" />
+                <field name="category_ids" widget="many2many_tags" string="Linked Categories" />
+                <field name="book_count" string="Matching Books" class="fw-bold text-primary" />
+                <field name="student_count" string="Interested Students" class="fw-bold text-success" />
+                <button name="action_view_matching_books" type="object" string="View Books" class="btn btn-sm btn-outline-primary" invisible="book_count == 0" />
+                <button name="action_view_students" type="object" string="View Students" class="btn btn-sm btn-primary" invisible="student_count == 0" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Interest Form View -->
+    <record id="view_library_interest_form" model="ir.ui.view">
+        <field name="name">library.interest.form</field>
+        <field name="model">library.interest</field>
+        <field name="arch" type="xml">
+            <form string="Favorite Side Career Ambition &amp; Passion">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_matching_books" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="book_count" widget="statinfo" string="Matching Books" />
+                        </button>
+                        <button name="action_view_students" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students" />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Interest Name" />
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="icon" placeholder="Icon or Emoji (e.g. , )" style="width: 70px;" class="fs-4 text-center" />
+                            <h1 class="flex-grow-1 m-0">
+                                <field name="name" placeholder="e.g. Space &amp; Astronomy, Robotics, Drawing..." />
+                            </h1>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="code" placeholder="e.g. INT-ASTRO, INT-ROBOT" />
+                            <field name="grade_level" widget="badge" />
+                        </group>
+                        <group string="Inventory Linkage">
+                            <field name="category_ids" widget="many2many_tags" placeholder="Select linked library categories..." />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Linked Book Categories" name="categories">
+                            <field name="category_ids" placeholder="Select book categories...">
+                                <list>
+                                    <field name="code" />
+                                    <field name="name" string="Category Name" />
+                                    <field name="book_count" string="Book Titles" />
+                                    <field name="available_copies_count" string="Available Stock" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Students Interested in this Hobby" name="students">
+                            <field name="member_ids" readonly="1">
+                                <list>
+                                    <field name="student_id_number" string="Student ID" />
+                                    <field name="name" string="Student Name" />
+                                    <field name="student_class" string="Class" />
+                                    <field name="active_borrow_count" string="Active Loans" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description &amp; Reading Guidance" name="description">
+                            <field name="description" placeholder="Add description and reading recommendation guidance..." />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Interest Kanban View -->
+    <record id="view_library_interest_kanban" model="ir.ui.view">
+        <field name="name">library.interest.kanban</field>
+        <field name="model">library.interest</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="code" />
+                <field name="icon" />
+                <field name="grade_level" />
+                <field name="book_count" />
+                <field name="student_count" />
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click p-3 rounded border bg-white shadow-sm mb-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fs-2 me-2"><t t-out="record.icon.value or ''" /></span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary fw-bold" invisible="not code">
+                                    <t t-out="record.code.value" />
+                                </span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1"><t t-out="record.name.value" /></h5>
+                            <div class="mb-2">
+                                <span class="badge bg-light text-dark border small"><t t-out="record.grade_level.value" /></span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                                <span class="text-primary fw-bold">
+                                    <i class="fa fa-book me-1" title="Books" /> <t t-out="record.book_count.value" />Books
+                                </span>
+                                <span class="text-success fw-bold">
+                                    <i class="fa fa-users me-1" title="Students" /> <t t-out="record.student_count.value" />Students
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Interest Search View -->
+    <record id="view_library_interest_search" model="ir.ui.view">
+        <field name="name">library.interest.search</field>
+        <field name="model">library.interest</field>
+        <field name="arch" type="xml">
+            <search string="Search Reading Interests &amp; Hobbies">
+                <field name="name" />
+                <field name="code" />
+                <field name="category_ids" />
+                <filter string="Primary (Grades 1-5)" name="filter_primary" domain="[('grade_level', 'in', ['all', 'primary'])]" />
+                <filter string="Junior (Grades 6-9)" name="filter_junior" domain="[('grade_level', 'in', ['all', 'junior'])]" />
+                <filter string="Senior (Grades 10-13)" name="filter_senior" domain="[('grade_level', 'in', ['all', 'senior'])]" />
+                <group name="groupby">
+                    <filter string="Grade Level" name="group_by_grade_level" context="{'group_by': 'grade_level'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_library_interest" model="ir.actions.act_window">
+        <field name="name">Favorite Side Career Ambitions &amp; Passions</field>
+        <field name="res_model">library.interest</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_library_interest_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define student favorite side career ambitions, passions, and hobby areas!
+            </p>
+        </field>
+    </record>
+</odoo>

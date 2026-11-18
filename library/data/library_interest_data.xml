@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Space & Astronomy -->
+        <record id="interest_space_astronomy" model="library.interest">
+            <field name="name">Space &amp; Astronomy</field>
+            <field name="code">INT-ASTRO</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Planets, stars, space missions, rocket science, and cosmology.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_cs'))]" />
+        </record>
+
+        <!-- 2. Robotics & AI Coding -->
+        <record id="interest_robotics_coding" model="library.interest">
+            <field name="name">Robotics &amp; AI Coding</field>
+            <field name="code">INT-ROBOT</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Computer programming, building robots, artificial intelligence, and coding games.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_cs'))]" />
+        </record>
+
+        <!-- 3. Fairy Tales & Fantasy Adventure -->
+        <record id="interest_fairy_tales_adventure" model="library.interest">
+            <field name="name">Fairy Tales, Magic &amp; Fantasy Adventure</field>
+            <field name="code">INT-FANTASY</field>
+            <field name="icon"></field>
+            <field name="grade_level">primary</field>
+            <field name="description">Magical stories, mythical creatures, superhero adventures, and folklore.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_fiction'))]" />
+        </record>
+
+        <!-- 4. Drawing, Arts & Crafts -->
+        <record id="interest_drawing_arts" model="library.interest">
+            <field name="name">Drawing, Painting &amp; Creative Arts</field>
+            <field name="code">INT-ARTS</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Sketching, comic illustration, origami, watercolor painting, and crafts.</field>
+        </record>
+
+        <!-- 5. Wildlife, Animals & Nature -->
+        <record id="interest_wildlife_nature" model="library.interest">
+            <field name="name">Wildlife, Animals &amp; Nature Conservation</field>
+            <field name="code">INT-WILD</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Dinosaurs, safari animals, ocean life, rain forests, and wildlife protection.</field>
+        </record>
+
+        <!-- 6. Sports, Cricket & Athletics -->
+        <record id="interest_sports_athletics" model="library.interest">
+            <field name="name">Sports, Cricket &amp; Athletics</field>
+            <field name="code">INT-SPORT</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Cricket, football, swimming, athletic training, and sports biographies.</field>
+        </record>
+
+        <!-- 7. Science Experiments & STEM -->
+        <record id="interest_science_stem" model="library.interest">
+            <field name="name">Science Experiments &amp; STEM Lab</field>
+            <field name="code">INT-STEM</field>
+            <field name="icon"></field>
+            <field name="grade_level">junior</field>
+            <field name="description">Hands-on science experiments, chemical reactions, simple machines, and inventors.</field>
+        </record>
+
+        <!-- 8. Detective, Mystery & Thriller -->
+        <record id="interest_detective_mystery" model="library.interest">
+            <field name="name">Detective, Mystery &amp; Crime Investigation</field>
+            <field name="code">INT-MYSTERY</field>
+            <field name="icon"></field>
+            <field name="grade_level">senior</field>
+            <field name="description">Sherlock Holmes style mysteries, detective cases, secret codes, and puzzles.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_fiction'))]" />
+        </record>
+
+        <!-- 9. History, Ancient Civilizations & Leaders -->
+        <record id="interest_history_civilizations" model="library.interest">
+            <field name="name">World History, Ancient Civilizations &amp; Kings</field>
+            <field name="code">INT-HIST</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Ancient Egypt, Sri Lankan heritage, World Wars, and famous historical figures.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_politics'))]" />
+        </record>
+
+        <!-- 10. Chess, Sudoku & Brain Puzzles -->
+        <record id="interest_chess_puzzles" model="library.interest">
+            <field name="name">Chess Strategy &amp; Brain Puzzles</field>
+            <field name="code">INT-CHESS</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Chess tactics, Sudoku, logic riddles, and memory enhancement games.</field>
+        </record>
+
+        <!-- 11. Social Media & Influencer Content Creation -->
+        <record id="interest_influencer_media" model="library.interest">
+            <field name="name">Social Media Influencing, Vlogging &amp; Content Creation</field>
+            <field name="code">INT-INF</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Video editing, Instagram/TikTok strategy, storytelling, vlogging, and personal branding.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_cs'))]" />
+        </record>
+
+        <!-- 12. Sports Player & Championship Training -->
+        <record id="interest_cricket_sports" model="library.interest">
+            <field name="name">Professional Sports Playing &amp; Match Tactics</field>
+            <field name="code">INT-PLY</field>
+            <field name="icon"></field>
+            <field name="grade_level">all</field>
+            <field name="description">Cricket batting/bowling techniques, football teamwork, athletic fitness, and tournament strategy.</field>
+        </record>
+    </data>
+</odoo>

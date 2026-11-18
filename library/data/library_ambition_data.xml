@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Ambition 1: Software Engineer / IT -->
+        <record id="ambition_software_engineer" model="library.ambition">
+            <field name="name">Software Engineer / IT Professional</field>
+            <field name="code">AMB-SE</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring software developers, computer scientists, AI engineers, and technology innovators.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_cs'))]" />
+        </record>
+
+        <!-- Ambition 2: Doctor / Healthcare -->
+        <record id="ambition_doctor" model="library.ambition">
+            <field name="name">Doctor / Medical Specialist</field>
+            <field name="code">AMB-DOC</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring physicians, surgeons, pediatricians, and biomedical healthcare professionals.</field>
+        </record>
+
+        <!-- Ambition 3: Scientist / Researcher -->
+        <record id="ambition_scientist" model="library.ambition">
+            <field name="name">Scientist / Astronomer</field>
+            <field name="code">AMB-SCI</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring scientists, astronomers, physicists, and space exploration researchers.</field>
+        </record>
+
+        <!-- Ambition 4: Author / Journalist -->
+        <record id="ambition_author" model="library.ambition">
+            <field name="name">Author / Journalist &amp; Writer</field>
+            <field name="code">AMB-WRT</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring novel authors, creative writers, poets, and investigative journalists.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_fiction'))]" />
+        </record>
+
+        <!-- Ambition 5: Lawyer / Diplomat -->
+        <record id="ambition_lawyer" model="library.ambition">
+            <field name="name">Lawyer / Legal Diplomat</field>
+            <field name="code">AMB-LAW</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring attorneys, judges, human rights advocates, and political scientists.</field>
+            <field name="category_ids" eval="[(4, ref('library.category_politics'))]" />
+        </record>
+
+        <!-- Ambition 6: Entrepreneur / Business Leader -->
+        <record id="ambition_entrepreneur" model="library.ambition">
+            <field name="name">Entrepreneur / Business Leader</field>
+            <field name="code">AMB-BIZ</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring CEOs, startup founders, economists, and business managers.</field>
+        </record>
+
+        <!-- Ambition 7: Pilot / Aerospace -->
+        <record id="ambition_pilot" model="library.ambition">
+            <field name="name">Pilot / Aviation Specialist</field>
+            <field name="code">AMB-PLT</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring commercial airline pilots, aeronautical engineers, and navigators.</field>
+        </record>
+
+        <!-- Ambition 8: Social Media Influencer / Digital Creator -->
+        <record id="ambition_influencer" model="library.ambition">
+            <field name="name">Social Media Influencer / Content Creator &amp; Vlogger</field>
+            <field name="code">AMB-INF</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring digital creators, YouTubers, vloggers, video editors, and brand influencers.</field>
+        </record>
+
+        <!-- Ambition 9: Professional Sports Player / Athlete -->
+        <record id="ambition_player" model="library.ambition">
+            <field name="name">Professional Sports Player / Athlete &amp; Cricketer</field>
+            <field name="code">AMB-PLY</field>
+            <field name="icon"></field>
+            <field name="description">Aspiring national cricketers, footballers, Olympic athletes, and fitness champions.</field>
+        </record>
+    </data>
+</odoo>

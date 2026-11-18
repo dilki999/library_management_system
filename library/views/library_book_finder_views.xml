@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Book Finder Form View -->
+    <record id="view_library_book_finder_form" model="ir.ui.view">
+        <field name="name">library.book.finder.form</field>
+        <field name="model">library.book.finder</field>
+        <field name="arch" type="xml">
+            <form string="Career Ambition &amp; Interest">
+                <sheet>
+                    <div class="alert alert-info d-flex align-items-center mb-3 shadow-sm" role="status">
+                        <i class="fa fa-compass fa-2x me-3 text-primary" title="Book Recommendation Guide" />
+                        <div>
+                            <h5 class="alert-heading mb-1 fw-bold text-dark">Career Ambition &amp; Interest</h5>
+                            <span class="text-muted">Select <strong>Grade &amp; Class</strong>, and student's <strong>Career Ambition</strong>or <strong>Interest</strong>to instantly filter matching inventory books and issue directly to the student.</span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Selection Criteria Card -->
+                    <div class="card mb-3 p-3 border shadow-sm bg-light">
+                        <h6 class="fw-bold text-dark mb-2"><i class="fa fa-filter text-primary me-2" />Filter Criteria</h6>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="grade" string="1. Select Grade:" class="fw-bold text-dark mb-1" />
+                                <field name="grade" class="fw-bold" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="class_section" string="Section (Optional):" class="fw-bold text-dark mb-1" />
+                                <field name="class_section" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="member_id" string="2. Select Student ID or Name:" class="fw-bold text-dark mb-1" />
+                                <field name="member_id" placeholder="Select student by ID (e.g. GRA-1-A-001) or Name to auto-load..." options="{'no_create': True}" />
+                            </div>
+                        </div>
+
+                        <div class="row align-items-center mt-2 pt-2 border-top" invisible="not member_id">
+                            <div class="col-12 d-flex gap-2 align-items-center flex-wrap">
+                                <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; padding: 4px 10px;">
+                                    ID: <field name="student_id_number" readonly="1" class="d-inline" />
+                                </span>
+                                <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; padding: 4px 10px;">
+                                    Card: <field name="member_card_no" readonly="1" class="d-inline" />
+                                </span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary fw-bold" invisible="not member_ambition_name">
+                                     Ambition: <field name="member_ambition_name" readonly="1" class="d-inline" />
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-3">
+                                <label for="ambition_id" string="3. Career Ambition:" class="fw-bold text-dark mb-1" />
+                                <field name="ambition_id" placeholder="e.g. Doctor, Engineer, Influencer, Player..." options="{'no_create': True}" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="interest_id" string="4. Interest &amp; Passion:" class="fw-bold text-dark mb-1" />
+                                <field name="interest_id" placeholder="e.g. Social Media, Cricket, Robotics, Art..." options="{'no_create': True}" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="category_id" string="5. Category (Optional):" class="fw-bold text-dark mb-1" />
+                                <field name="category_id" placeholder="All categories or select..." options="{'no_create': True}" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="search_keyword" string="6. Keyword Search:" class="fw-bold text-dark mb-1" />
+                                <field name="search_keyword" placeholder="Type title, author or keyword..." />
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <field name="only_available" class="me-2" />
+                            <label for="only_available" string="Show Only In-Stock &amp; Available Books in Library" />
+                        </div>
+                    </div>
+
+                    <!-- 2. Matching Books Results -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-dark m-0">
+                             Matching Books in Library Stock (<field name="result_count" readonly="1" class="d-inline text-primary fw-bold" />Books Found)
+                        </h5>
+                    </div>
+
+                    <field name="matching_book_ids" readonly="1">
+                        <list decoration-success="available_qty &gt; 0" decoration-danger="available_qty == 0">
+                            <field name="cover_image" widget="image" options="{'size': [35, 45]}" string="Cover" />
+                            <field name="name" string="Book Title" class="fw-bold text-dark" />
+                            <field name="author_display" string="Author(s)" />
+                            <field name="category_id" string="Category" widget="badge" />
+                            <field name="language" string="Language" widget="badge" optional="show" />
+                            <field name="interest_ids" widget="many2many_tags" string="Interests &amp; Themes" optional="show" />
+                            <field name="shelf_number" string="Shelf No." optional="show" />
+                            <field name="book_price" string="Book Price (Rs.)" optional="show" />
+                            <field name="available_qty" string="Available Stock" class="fw-bold" />
+                            <field name="state" widget="badge" string="Status" />
+                        </list>
+                    </field>
+
+                    <div class="card mt-3 p-3 border shadow-sm bg-white" invisible="result_count == 0">
+                        <div class="row align-items-center">
+                            <div class="col-md-7">
+                                <label for="selected_book_id" string="Select Book to Issue:" class="fw-bold text-dark mb-1" />
+                                <field name="selected_book_id" domain="[('id', 'in', matching_book_ids), ('available_qty', '&gt;', 0)]" placeholder="Choose a book from the list above to issue..." />
+                            </div>
+                            <div class="col-md-5 text-end pt-3">
+                                <button name="action_issue_book" string="Proceed to Issue Selected Book" type="object" class="btn btn-primary btn-lg fw-bold shadow-sm" invisible="not selected_book_id and result_count == 0" />
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_library_book_finder" model="ir.actions.act_window">
+        <field name="name">Career Ambition &amp; Interest</field>
+        <field name="res_model">library.book.finder</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Category List View -->
+    <record id="view_library_category_tree" model="ir.ui.view">
+        <field name="name">library.category.list</field>
+        <field name="model">library.category</field>
+        <field name="arch" type="xml">
+            <list string="Book Categories">
+                <field name="code" string="Category Code" class="fw-bold text-dark" />
+                <field name="name" string="Category Name" class="fw-bold text-dark" />
+                <field name="shelf_number" string="Shelf No." class="fw-bold text-primary" widget="badge" decoration-info="shelf_number" />
+                <field name="collection_type" widget="badge" string="Library Section" optional="show"
+                       decoration-info="collection_type == 'physical'"
+                       decoration-primary="collection_type == 'electronic'" />
+                <field name="book_count" string="Book Titles" class="fw-bold text-primary" sum="Total Titles" />
+                <field name="total_copies_count" string="Total Copies" sum="Total Copies" />
+                <field name="available_copies_count" string="Available Stock" class="fw-bold text-success" sum="Total Available" />
+                <field name="active_loans_count" string="Active Loans" widget="badge" 
+                       decoration-info="active_loans_count > 0" 
+                       decoration-muted="active_loans_count == 0" 
+                       optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Category Form View -->
+    <record id="view_library_category_form" model="ir.ui.view">
+        <field name="name">library.category.form</field>
+        <field name="model">library.category</field>
+        <field name="arch" type="xml">
+            <form string="Category">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_category_books" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="book_count" widget="statinfo" string="Book Titles" />
+                        </button>
+                        <button name="action_view_category_active_loans" type="object" class="oe_stat_button" icon="fa-bookmark">
+                            <field name="active_loans_count" widget="statinfo" string="Active Loans" />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Fiction, Computer Science..." />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Category &amp; Location Details">
+                            <field name="code" />
+                            <field name="shelf_number" placeholder="e.g. Shelf 1, Shelf 2, Rack A-1..." class="fw-bold text-primary" />
+                            <field name="collection_type" class="fw-bold" />
+                        </group>
+                        <group string="Inventory &amp; Loan Statistics">
+                            <field name="book_count" string="Book Titles" />
+                            <field name="total_copies_count" string="Total Physical Copies" />
+                            <field name="available_copies_count" string="Available in Stock" />
+                            <field name="active_loans_count" string="Currently Borrowed (Active Loans)" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Books" name="books">
+                            <field name="book_ids">
+                                <list editable="bottom">
+                                    <field name="name" string="Book Title" required="1" />
+                                    <field name="isbn" string="ISBN" />
+                                    <field name="author_ids" widget="many2many_tags" string="Authors" optional="show" />
+                                    <field name="publisher_id" string="Publisher" optional="show" />
+                                    <field name="total_qty" string="Total Copies" />
+                                    <field name="available_qty" string="Available Stock" readonly="1" />
+                                    <field name="issued_qty" string="Issued Copies" readonly="1" />
+                                    <field name="rental_fee" string="Rental Fee" optional="hide" />
+                                    <field name="state" widget="badge" readonly="1"
+                                           decoration-success="state == 'available'"
+                                           decoration-warning="state == 'borrowed'"
+                                           decoration-danger="state == 'lost'" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Category description..." />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_library_category" model="ir.actions.act_window">
+        <field name="name">Book Categories</field>
+        <field name="res_model">library.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new book category!
+            </p>
+            <p>
+                Organize books into genres and subject categories.
+            </p>
+        </field>
+    </record>
+</odoo>
