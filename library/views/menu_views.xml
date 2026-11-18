@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-Level Root Menu (Library App in Odoo Dashboard) -->
+    <menuitem id="menu_library_root"
+              name="Library"
+              web_icon="library,static/description/icon.png"
+              groups="group_library_student,group_library_user,group_library_manager"
+              sequence="1" />
+
+    <!-- ========================================================= -->
+    <!-- 1. DASHBOARD                                              -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_library_main_dashboard"
+              name="Dashboard"
+              parent="menu_library_root"
+              action="action_library_dashboard"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <!-- ========================================================= -->
+    <!-- 2. JUNIOR LIBRARY                                         -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_junior_library_root"
+              name="Junior Library"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_junior_issued_books"
+              name="Issued Books"
+              parent="menu_junior_library_root"
+              action="action_library_borrow_junior_unit"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_junior_inventory"
+              name="Books &amp; Materials"
+              parent="menu_junior_library_root"
+              action="action_library_inventory_junior"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_junior_students"
+              name="Students"
+              parent="menu_junior_library_root"
+              action="action_library_member_junior"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_junior_fines"
+              name="Late Fees &amp; Fines"
+              parent="menu_junior_library_root"
+              action="action_library_fines_junior"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <menuitem id="menu_junior_top_readers"
+              name="Top Readers Leaderboard"
+              parent="menu_junior_library_root"
+              action="action_library_top_readers_junior"
+              groups="group_library_user,group_library_manager"
+              sequence="5" />
+
+    <!-- ========================================================= -->
+    <!-- 3. SENIOR LIBRARY                                         -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_senior_library_root"
+              name="Senior Library"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_senior_issued_books"
+              name="Issued Books"
+              parent="menu_senior_library_root"
+              action="action_library_borrow_senior_unit"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_senior_inventory"
+              name="Books &amp; Materials"
+              parent="menu_senior_library_root"
+              action="action_library_inventory_senior"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_senior_students"
+              name="Students"
+              parent="menu_senior_library_root"
+              action="action_library_member_senior"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_senior_fines"
+              name="Late Fees &amp; Fines"
+              parent="menu_senior_library_root"
+              action="action_library_fines_senior"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <menuitem id="menu_senior_top_readers"
+              name="Top Readers Leaderboard"
+              parent="menu_senior_library_root"
+              action="action_library_top_readers_senior"
+              groups="group_library_user,group_library_manager"
+              sequence="5" />
+
+    <!-- ========================================================= -->
+    <!-- 4. E-LIBRARY                                              -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_elibrary_root"
+              name="E-Library"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <menuitem id="menu_elibrary_catalog"
+              name="Digital Materials Catalog"
+              parent="menu_elibrary_root"
+              action="action_library_inventory_elibrary"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_elibrary_research_papers"
+              name="Past Papers &amp; Exams"
+              parent="menu_elibrary_root"
+              action="action_library_inventory_past_papers"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_elibrary_issued"
+              name="Issued Digital Access"
+              parent="menu_elibrary_root"
+              action="action_library_borrow_elibrary_unit"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_elibrary_categories"
+              name="Digital Categories"
+              parent="menu_elibrary_root"
+              action="action_library_category"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <!-- ========================================================= -->
+    <!-- 5. TEACHERS & STAFF PORTAL                                -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_teachers_staff_root"
+              name="Teachers &amp; Staff"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="5" />
+
+    <menuitem id="menu_teachers_staff_issued_books"
+              name="Issued Books &amp; Loans"
+              parent="menu_teachers_staff_root"
+              action="action_library_borrow_teachers"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_teachers_staff_directory"
+              name="Teachers &amp; Staff Directory"
+              parent="menu_teachers_staff_root"
+              action="action_library_member_teachers"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_teachers_staff_active_loans"
+              name="Active Loans"
+              parent="menu_teachers_staff_root"
+              action="action_library_borrow_teachers_active"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_teachers_staff_overdue"
+              name="Overdue Loans"
+              parent="menu_teachers_staff_root"
+              action="action_library_borrow_teachers_overdue"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <!-- ========================================================= -->
+    <!-- 6. CIRCULATION                                            -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_library_circulation_parent"
+              name="Circulation"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="6" />
+
+    <menuitem id="menu_library_barcode_scan_sub"
+              name="Quick Barcode Scanner"
+              parent="menu_library_circulation_parent"
+              action="action_library_barcode_scan"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_library_active_loans"
+              name="All Active Loans"
+              parent="menu_library_circulation_parent"
+              action="action_library_borrow_active"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_library_overdue_loans"
+              name="Overdue Loans"
+              parent="menu_library_circulation_parent"
+              action="action_library_borrow_overdue"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_library_borrow_history_all"
+              name="Borrowing History"
+              parent="menu_library_circulation_parent"
+              action="action_library_borrow_all_history"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <menuitem id="menu_library_blocked_students"
+              name="Blocked Members"
+              parent="menu_library_circulation_parent"
+              action="action_library_member_blocked"
+              groups="group_library_user,group_library_manager"
+              sequence="5" />
+
+    <!-- ========================================================= -->
+    <!-- 7. CONFIGURATION                                          -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_library_configuration"
+              name="Configuration"
+              parent="menu_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="7" />
+
+    <menuitem id="menu_library_config_settings"
+              name="Settings"
+              parent="menu_library_configuration"
+              action="action_library_config_settings"
+              groups="group_library_manager"
+              sequence="1" />
+
+    <menuitem id="menu_library_config_grades"
+              name="Grades"
+              parent="menu_library_configuration"
+              action="action_library_grade"
+              groups="group_library_user,group_library_manager"
+              sequence="2" />
+
+    <menuitem id="menu_library_config_classes"
+              name="Classes"
+              parent="menu_library_configuration"
+              action="action_library_class"
+              groups="group_library_user,group_library_manager"
+              sequence="3" />
+
+    <menuitem id="menu_library_config_schools"
+              name="Schools"
+              parent="menu_library_configuration"
+              action="action_library_school_schools"
+              groups="group_library_user,group_library_manager"
+              sequence="4" />
+
+    <menuitem id="menu_library_config_departments"
+              name="School Sections"
+              parent="menu_library_configuration"
+              action="action_library_department_school"
+              groups="group_library_user,group_library_manager"
+              sequence="5" />
+
+    <menuitem id="menu_library_config_all_students"
+              name="All Students"
+              parent="menu_library_configuration"
+              action="action_library_member"
+              groups="group_library_user,group_library_manager"
+              sequence="6" />
+
+    <menuitem id="menu_library_config_educators"
+              name="Teachers &amp; Staff"
+              parent="menu_library_configuration"
+              action="action_library_member_teachers"
+              groups="group_library_user,group_library_manager"
+              sequence="7" />
+
+    <menuitem id="menu_library_config_all_inventory"
+              name="All Stock &amp; Books"
+              parent="menu_library_configuration"
+              action="action_library_inventory_all"
+              groups="group_library_user,group_library_manager"
+              sequence="8" />
+
+    <menuitem id="menu_library_config_all_borrow"
+              name="All Issued Books"
+              parent="menu_library_configuration"
+              action="action_library_borrow"
+              groups="group_library_user,group_library_manager"
+              sequence="9" />
+
+    <menuitem id="menu_library_config_all_fines"
+              name="Late Fees &amp; Fines Desk"
+              parent="menu_library_configuration"
+              action="action_library_fines_management"
+              groups="group_library_user,group_library_manager"
+              sequence="10" />
+
+    <menuitem id="menu_library_config_leaderboard"
+              name="Readers Leaderboard"
+              parent="menu_library_configuration"
+              action="action_library_top_readers_leaderboard"
+              groups="group_library_user,group_library_manager"
+              sequence="11" />
+
+    <menuitem id="menu_library_config_categories"
+              name="Book Categories"
+              parent="menu_library_configuration"
+              action="action_library_category"
+              groups="group_library_user,group_library_manager"
+              sequence="12" />
+
+    <menuitem id="menu_library_config_material_types"
+              name="Material Types"
+              parent="menu_library_configuration"
+              action="action_library_material_type"
+              groups="group_library_user,group_library_manager"
+              sequence="13" />
+
+    <menuitem id="menu_library_config_languages"
+              name="Languages"
+              parent="menu_library_configuration"
+              action="action_library_language"
+              groups="group_library_user,group_library_manager"
+              sequence="14" />
+
+    <menuitem id="menu_library_config_authors"
+              name="Authors"
+              parent="menu_library_configuration"
+              action="action_library_author"
+              groups="group_library_user,group_library_manager"
+              sequence="15" />
+
+    <menuitem id="menu_library_config_publishers"
+              name="Publishers"
+              parent="menu_library_configuration"
+              action="action_library_publisher"
+              groups="group_library_user,group_library_manager"
+              sequence="16" />
+
+    <menuitem id="menu_library_config_assets"
+              name="Library Assets"
+              parent="menu_library_configuration"
+              action="action_library_asset"
+              groups="group_library_user,group_library_manager"
+              sequence="17" />
+</odoo>

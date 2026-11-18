@@ -1,0 +1,1047 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================================= -->
+    <!-- 1. TREE / LIST VIEWS                                      -->
+    <!-- ========================================================= -->
+
+    <!-- List View: Borrow Book Mode (WITH 'Borrow' Button) -->
+    <record id="view_library_book_tree" model="ir.ui.view">
+        <field name="name">library.book.list</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <list string="Borrow Materials &amp; Stock">
+                <field name="cover_image" widget="image" class="oe_avatar" options="{'size': [35, 45]}" string="Cover" optional="show" />
+                <field name="name" class="fw-bold" string="Title" />
+                <field name="library_unit" widget="badge" string="Library" optional="show"
+                       decoration-success="library_unit == 'junior'"
+                       decoration-primary="library_unit == 'senior'" />
+                <field name="material_type_id" widget="badge" string="Type" />
+                <field name="item_type" column_invisible="1" />
+                <field name="category_id" string="Category" />
+                <field name="author_ids" widget="many2many_tags" string="Authors" optional="show" invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map', 'gazette']" />
+                <field name="shelf_number" string="Shelf No." optional="show" />
+                <field name="total_qty" string="Total Copies" sum="Total Books" />
+                <field name="available_qty" string="In Stock" sum="Total In Stock" decoration-success="available_qty &gt; 0" decoration-danger="available_qty &lt;= 0" />
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'available'"
+                       decoration-warning="state == 'borrowed'"
+                       decoration-danger="state == 'lost'" />
+                <field name="isbn" class="fw-bold text-dark" string="ISBN" optional="hide" />
+                <field name="language_id" widget="badge" string="Language" optional="hide" />
+                <field name="language" column_invisible="1" />
+                <field name="book_price" string="Book Price (Rs.)" optional="hide" />
+                <field name="issued_qty" string="Issued Copies" optional="hide" sum="Total Issued" />
+                <field name="is_teacher_material" widget="boolean" string="Teacher Material" optional="hide" />
+                <field name="subject" optional="hide" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+                <field name="exam_year" optional="hide" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+                <field name="publisher_id" optional="hide" invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map']" />
+                <button name="action_librarian_issue_book" type="object" string="Borrow" class="btn btn-sm btn-primary fw-bold" invisible="available_qty &lt;= 0" />
+            </list>
+        </field>
+    </record>
+
+    <!-- List View: Inventory Stock Tracking (WITHOUT 'Borrow' Button) -->
+    <record id="view_library_book_tree_inventory" model="ir.ui.view">
+        <field name="name">library.book.list.inventory</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <list string="Library Inventory &amp; Stock Levels">
+                <field name="cover_image" widget="image" class="oe_avatar" options="{'size': [35, 45]}" string="Cover" optional="show" />
+                <field name="name" class="fw-bold" string="Title" />
+                <field name="library_unit" widget="badge" string="Library" optional="show"
+                       decoration-success="library_unit == 'junior'"
+                       decoration-primary="library_unit == 'senior'" />
+                <field name="material_type_id" widget="badge" string="Type" />
+                <field name="item_type" column_invisible="1" />
+                <field name="category_id" string="Category" />
+                <field name="author_ids" widget="many2many_tags" string="Authors" optional="show" invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map', 'gazette']" />
+                <field name="shelf_number" string="Shelf No." optional="show" />
+                <field name="total_qty" string="Total Copies" sum="Total Books" />
+                <field name="available_qty" string="In Stock" sum="Total In Stock" decoration-success="available_qty &gt; 0" decoration-danger="available_qty &lt;= 0" />
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'available'"
+                       decoration-warning="state == 'borrowed'"
+                       decoration-danger="state == 'lost'" />
+                <field name="isbn" class="fw-bold text-dark" string="ISBN" optional="hide" />
+                <field name="language_id" widget="badge" string="Language" optional="hide" />
+                <field name="language" column_invisible="1" />
+                <field name="book_price" string="Book Price (Rs.)" optional="hide" />
+                <field name="issued_qty" string="Issued Copies" optional="hide" sum="Total Issued" />
+                <field name="is_teacher_material" widget="boolean" string="Teacher Material" optional="hide" />
+                <field name="subject" optional="hide" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+                <field name="exam_year" optional="hide" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+                <field name="publisher_id" optional="hide" invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map']" />
+            </list>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 2. FORM VIEW                                              -->
+    <!-- ========================================================= -->
+    <record id="view_library_book_form" model="ir.ui.view">
+        <field name="name">library.book.form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <form string="Library Item">
+                <header>
+                    <button name="action_librarian_issue_book" string="Issue" type="object" class="btn-primary fw-bold" icon="fa-book" invisible="available_qty &lt;= 0" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_fetch_metadata" string="Auto-Fetch Online Metadata" type="object" icon="fa-cloud-download" class="btn-info fw-bold" invisible="not isbn" />
+                    <button name="action_borrow" string="Refresh Stock" type="object" class="btn-secondary" groups="library.group_library_user,library.group_library_manager" />
+                    <field name="state" widget="statusbar" statusbar_visible="available,borrowed" />
+                </header>
+                <sheet>
+                    <field name="_barcode_scanned" widget="barcode_handler" invisible="1" />
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-archive">
+                            <field name="available_qty" widget="statinfo" string="In Stock" />
+                        </button>
+                        <button name="action_view_active_borrows" type="object" class="oe_stat_button" icon="fa-book" groups="library.group_library_user,library.group_library_manager">
+                            <field name="issued_qty" widget="statinfo" string="Issued Copies" />
+                        </button>
+                        <button class="oe_stat_button" icon="fa-cubes">
+                            <field name="total_qty" widget="statinfo" string="Total Copies" />
+                        </button>
+                    </div>
+                    <field name="cover_image" widget="image" class="oe_avatar" options="{'size': [110, 150]}" />
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Title" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Harry Potter, Cambridge English CD, Science Paper" />
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Item Classification &amp; Details">
+                            <field name="collection_type" class="fw-bold mb-2 text-primary" />
+                            <field name="library_unit" string="Library" class="fw-bold mb-2 text-primary" invisible="collection_type == 'electronic'" />
+                            <field name="allowed_department_ids" widget="many2many_tags" invisible="library_unit not in ['faculty', 'departmental']" placeholder="Restrict to specific faculties or departments..." />
+                            <field name="material_type_id" 
+                                   string="Material Type" 
+                                   class="fw-bold mb-2" 
+                                   options="{'no_create_edit': False, 'no_quick_create': False}" 
+                                   placeholder="Select or create material type..." 
+                                   domain="['|', ('collection_type', '=', False), ('collection_type', 'in', ['both', collection_type])]" 
+                                   context="{'default_collection_type': collection_type}" />
+                            <field name="physical_item_type" invisible="1" />
+                            <field name="electronic_item_type" invisible="1" />
+                            <field name="item_type" invisible="1" />
+                            <field name="is_teacher_material" widget="boolean_toggle" string="Teacher Material" />
+                            <field name="target_audience" widget="radio" options="{'horizontal': True}" invisible="not is_teacher_material" />
+                            <label for="isbn" string="ISBN" />
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <field name="isbn" placeholder="Scan or enter ISBN (e.g. 9780143127741)..." class="fw-bold text-dark flex-grow-1" />
+                                <button name="action_fetch_metadata" type="object" string="Auto-Fetch Metadata" class="btn btn-sm btn-outline-primary fw-bold" icon="fa-cloud-download" title="Fetch Book Title, Author, Publisher, Pages &amp; Cover from ISBN" invisible="not isbn" />
+                            </div>
+                            
+                            <!-- Book & General fields -->
+                            <field name="language_id" 
+                                   string="Language" 
+                                   class="fw-bold text-dark" 
+                                   options="{'no_create_edit': False, 'no_quick_create': False}" 
+                                   placeholder="Select or create language..." />
+                            <field name="language" invisible="1" />
+                            <field name="book_price" string="Book Price (Rs.)" class="fw-bold text-dark" placeholder="Enter book price (e.g. 1500.00)..." />
+                            <field name="author_ids" widget="many2many_tags" placeholder="Select or create authors..." invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map', 'gazette']" />
+                            <field name="publisher_id" invisible="item_type in ['past_paper', 'past_paper_marking', 'digital_past_paper', 'digital_map']" />
+                            <field name="publication_date" />
+                            <field name="pages" invisible="item_type in ['cd', 'dvd', 'educational_video', 'audiobook', 'online_database', 'digital_map']" />
+
+                            <!-- Past Paper fields -->
+                            <field name="exam_year" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" placeholder="e.g. 2023, 2024" />
+                            <field name="exam_term" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+                            <field name="subject" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" placeholder="e.g. Mathematics, Science, ICT" />
+                            <field name="medium" invisible="item_type not in ['past_paper', 'past_paper_marking', 'digital_past_paper']" />
+
+                            <!-- Digital & Media fields -->
+                            <field name="media_format" invisible="item_type not in ['cd', 'dvd', 'educational_video', 'audiobook', 'online_database']" />
+                            <field name="media_duration" invisible="item_type not in ['cd', 'dvd', 'educational_video', 'audiobook']" placeholder="e.g. 60 mins" />
+                            <field name="disc_count" invisible="item_type not in ['cd', 'dvd']" />
+
+                            <field name="category_id" domain="['|', ('collection_type', '=', False), ('collection_type', 'in', ['all', collection_type])]" placeholder="Select category..." />
+                            <field name="shelf_number" readonly="1" force_save="1" placeholder="Auto-assigned from Category..." />
+                            <field name="target_grade_level" invisible="1" />
+                        </group>
+                        <group string="Inventory &amp; Lending Status">
+                            <field name="total_qty" string="Total Copies" />
+                            <field name="available_qty" string="Available in Stock" />
+                            <field name="issued_qty" string="Currently Issued" readonly="1" />
+                            <field name="damaged_qty" string="Damaged Copies" readonly="1" invisible="damaged_qty == 0" />
+                            <field name="lost_qty" string="Lost Copies" readonly="1" invisible="lost_qty == 0" />
+                            <field name="rental_fee" invisible="1" />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description &amp; Summary">
+                            <field name="description" placeholder="Summary and description of the material..." />
+                        </page>
+                        <page string="Currently Issued To" name="active_loans" groups="library.group_library_user,library.group_library_manager">
+                            <field name="active_borrow_ids" readonly="1">
+                                <list decoration-danger="state == 'expired'" decoration-info="state == 'issued'">
+                                    <field name="name" string="Issue Ref" />
+                                    <field name="member_id" string="Student" />
+                                    <field name="member_student_id" string="Student ID" />
+                                    <field name="borrow_date" string="Issued Date" />
+                                    <field name="return_due_date" string="Due Date" />
+                                    <field name="countdown_status" widget="badge" />
+                                    <field name="state" widget="badge" />
+                                    <field name="late_fee_amount" string="Fine (Rs.)" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Borrowing History" groups="library.group_library_user,library.group_library_manager">
+                            <field name="borrow_ids" readonly="1">
+                                <list>
+                                    <field name="name" />
+                                    <field name="member_id" string="Student" />
+                                    <field name="member_student_id" string="Student ID" />
+                                    <field name="borrow_date" />
+                                    <field name="return_due_date" />
+                                    <field name="actual_return_date" />
+                                    <field name="countdown_status" widget="badge" />
+                                    <field name="state" widget="badge" />
+                                    <field name="late_fee_amount" string="Fine (Rs.)" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 3. KANBAN VIEWS                                           -->
+    <!-- ========================================================= -->
+
+    <!-- Kanban View: Borrow Book Mode (WITH '+' Borrow Button) -->
+    <record id="view_library_book_kanban" model="ir.ui.view">
+        <field name="name">library.book.kanban</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="collection_type" />
+                <field name="item_type" />
+                <field name="material_type_id" />
+                <field name="language_id" />
+                <field name="category_id" />
+                <field name="shelf_number" />
+                <field name="author_display" />
+                <field name="isbn" />
+                <field name="available_qty" />
+                <field name="total_qty" />
+                <field name="issued_qty" />
+                <field name="on_hand_qty_display" />
+                <field name="state" />
+                <field name="library_unit" />
+                <field name="cover_image" />
+                <templates>
+                    <t t-name="card" class="d-flex flex-column p-0 lib-book-box-card">
+                        <!-- Top Book Photo Box -->
+                        <div class="lib-book-photo-box">
+                            <!-- Overlay Badges (Top Left: Library Unit, Top Right: Shelf Number) -->
+                            <div class="position-absolute top-0 start-0 m-2 z-1">
+                                <t t-if="record.collection_type.raw_value == 'electronic'">
+                                    <span class="badge bg-info text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                        <i class="fa fa-laptop me-1" />E-Library
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <t t-if="record.library_unit.raw_value == 'junior'">
+                                        <span class="badge bg-success text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                            <i class="fa fa-child me-1" />Junior
+                                        </span>
+                                    </t>
+                                    <t t-elif="record.library_unit.raw_value == 'senior'">
+                                        <span class="badge bg-primary text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                            <i class="fa fa-graduation-cap me-1" />Senior
+                                        </span>
+                                    </t>
+                                </t>
+                            </div>
+                            <t t-if="record.shelf_number.raw_value">
+                                <div class="position-absolute top-0 end-0 m-2 z-1">
+                                    <span class="badge bg-warning text-dark shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;" title="Shelf Location">
+                                        <i class="fa fa-bookmark me-1" /><field name="shelf_number" />
+                                    </span>
+                                </div>
+                            </t>
+
+                            <!-- Centered Book Cover Image Frame -->
+                            <div class="lib-book-cover-frame">
+                                <t t-if="record.cover_image.raw_value">
+                                    <field name="cover_image" widget="image" class="w-100 h-100 m-0" options="{'img_class': 'object-fit-cover w-100 h-100'}" />
+                                </t>
+                                <t t-else="">
+                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white p-2 text-center" style="background: linear-gradient(135deg, #1e293b, #475569);">
+                                        <i class="fa fa-book fa-3x mb-2 text-white-50" />
+                                        <span class="small fw-bold text-truncate w-100" style="font-size: 10px;" t-att-title="record.name.value"><field name="name"/></span>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Card Body (Details underneath photo) -->
+                        <div class="p-2 d-flex flex-column flex-grow-1 justify-content-between">
+                            <div>
+                                <!-- Material Type & Category -->
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                    <t t-if="record.material_type_id.raw_value">
+                                        <field name="material_type_id" widget="badge" />
+                                    </t>
+                                    <t t-else="">
+                                        <field name="item_type" widget="badge" />
+                                    </t>
+                                    <t t-if="record.category_id.raw_value">
+                                        <span class="badge lib-cat-badge text-truncate" style="max-width: 100px;" t-att-title="record.category_id.value">
+                                            <i class="fa fa-folder text-muted me-1" /><field name="category_id" />
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <!-- Book Title -->
+                                <div class="lib-book-title mb-1" t-att-title="record.name.value">
+                                    <field name="name" />
+                                </div>
+
+                                <!-- Author -->
+                                <t t-if="record.author_display.raw_value">
+                                    <div class="lib-book-author text-truncate mb-1" t-att-title="record.author_display.value">
+                                        <i class="fa fa-user-edit text-primary me-1" />
+                                        <field name="author_display" />
+                                    </div>
+                                </t>
+
+                                <!-- ISBN -->
+                                <t t-if="record.isbn.raw_value">
+                                    <div class="text-muted text-truncate mb-1" style="font-size: 10px;">
+                                        <i class="fa fa-barcode me-1 text-secondary" /><strong>ISBN:</strong> <field name="isbn" class="text-dark fw-semibold" />
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Card Footer: Stock & Action -->
+                            <div class="pt-2 border-top mt-1 d-flex flex-column gap-1">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <t t-if="record.available_qty.raw_value &gt; 0">
+                                        <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; font-size: 10px; border-radius: 5px;">
+                                            <i class="fa fa-check-circle me-1" />
+                                            <field name="available_qty" /> / <field name="total_qty" /> Avail
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 10px; border-radius: 5px;">
+                                            <i class="fa fa-times-circle me-1" /> Out of Stock
+                                        </span>
+                                    </t>
+                                    <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; font-size: 10px; border-radius: 5px;" title="Total Issued Copies">
+                                        <i class="fa fa-book-reader me-1 text-primary" /> Issued: <field name="issued_qty" />
+                                    </span>
+                                </div>
+                                <button name="action_librarian_issue_book"
+                                        type="object"
+                                        class="btn btn-primary btn-sm w-100 py-1 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-1"
+                                        style="font-size: 11px; border-radius: 5px;"
+                                        title="Issue / Borrow this Book">
+                                    <i class="fa fa-plus-circle" /> + Borrow
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Kanban View: Inventory Stock Mode -->
+    <record id="view_library_book_kanban_inventory" model="ir.ui.view">
+        <field name="name">library.book.kanban.inventory</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="collection_type" />
+                <field name="item_type" />
+                <field name="material_type_id" />
+                <field name="language_id" />
+                <field name="category_id" />
+                <field name="shelf_number" />
+                <field name="author_display" />
+                <field name="isbn" />
+                <field name="available_qty" />
+                <field name="total_qty" />
+                <field name="issued_qty" />
+                <field name="on_hand_qty_display" />
+                <field name="state" />
+                <field name="library_unit" />
+                <field name="cover_image" />
+                <templates>
+                    <t t-name="card" class="d-flex flex-column p-0 lib-book-box-card">
+                        <!-- Top Book Photo Box -->
+                        <div class="lib-book-photo-box">
+                            <!-- Overlay Badges (Top Left: Library Unit, Top Right: Shelf Number) -->
+                            <div class="position-absolute top-0 start-0 m-2 z-1">
+                                <t t-if="record.collection_type.raw_value == 'electronic'">
+                                    <span class="badge bg-info text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                        <i class="fa fa-laptop me-1" />E-Library
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <t t-if="record.library_unit.raw_value == 'junior'">
+                                        <span class="badge bg-success text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                            <i class="fa fa-child me-1" />Junior
+                                        </span>
+                                    </t>
+                                    <t t-elif="record.library_unit.raw_value == 'senior'">
+                                        <span class="badge bg-primary text-white shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;">
+                                            <i class="fa fa-graduation-cap me-1" />Senior
+                                        </span>
+                                    </t>
+                                </t>
+                            </div>
+                            <t t-if="record.shelf_number.raw_value">
+                                <div class="position-absolute top-0 end-0 m-2 z-1">
+                                    <span class="badge bg-warning text-dark shadow-sm px-2 py-1 fw-bold" style="font-size: 10px;" title="Shelf Location">
+                                        <i class="fa fa-bookmark me-1" /><field name="shelf_number" />
+                                    </span>
+                                </div>
+                            </t>
+
+                            <!-- Centered Book Cover Image Frame -->
+                            <div class="lib-book-cover-frame">
+                                <t t-if="record.cover_image.raw_value">
+                                    <field name="cover_image" widget="image" class="w-100 h-100 m-0" options="{'img_class': 'object-fit-cover w-100 h-100'}" />
+                                </t>
+                                <t t-else="">
+                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white p-2 text-center" style="background: linear-gradient(135deg, #1e293b, #475569);">
+                                        <i class="fa fa-book fa-3x mb-2 text-white-50" />
+                                        <span class="small fw-bold text-truncate w-100" style="font-size: 10px;" t-att-title="record.name.value"><field name="name"/></span>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Card Body (Details underneath photo) -->
+                        <div class="p-2 d-flex flex-column flex-grow-1 justify-content-between">
+                            <div>
+                                <!-- Material Type & Category -->
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                    <t t-if="record.material_type_id.raw_value">
+                                        <field name="material_type_id" widget="badge" />
+                                    </t>
+                                    <t t-else="">
+                                        <field name="item_type" widget="badge" />
+                                    </t>
+                                    <t t-if="record.category_id.raw_value">
+                                        <span class="badge lib-cat-badge text-truncate" style="max-width: 100px;" t-att-title="record.category_id.value">
+                                            <i class="fa fa-folder text-muted me-1" /><field name="category_id" />
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <!-- Book Title -->
+                                <div class="lib-book-title mb-1" t-att-title="record.name.value">
+                                    <field name="name" />
+                                </div>
+
+                                <!-- Author -->
+                                <t t-if="record.author_display.raw_value">
+                                    <div class="lib-book-author text-truncate mb-1" t-att-title="record.author_display.value">
+                                        <i class="fa fa-user-edit text-primary me-1" />
+                                        <field name="author_display" />
+                                    </div>
+                                </t>
+
+                                <!-- ISBN -->
+                                <t t-if="record.isbn.raw_value">
+                                    <div class="text-muted text-truncate mb-1" style="font-size: 10px;">
+                                        <i class="fa fa-barcode me-1 text-secondary" /><strong>ISBN:</strong> <field name="isbn" class="text-dark fw-semibold" />
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Card Footer: Stock & Action -->
+                            <div class="pt-2 border-top mt-1 d-flex flex-column gap-1">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <t t-if="record.available_qty.raw_value &gt; 0">
+                                        <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; font-size: 10px; border-radius: 5px;">
+                                            <i class="fa fa-check-circle me-1" />
+                                            <field name="available_qty" /> / <field name="total_qty" /> Avail
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 10px; border-radius: 5px;">
+                                            <i class="fa fa-times-circle me-1" /> Out of Stock
+                                        </span>
+                                    </t>
+                                    <span class="badge px-2 py-1 fw-bold shadow-sm" style="background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; font-size: 10px; border-radius: 5px;" title="Total Issued Copies">
+                                        <i class="fa fa-book-reader me-1 text-primary" /> Issued: <field name="issued_qty" />
+                                    </span>
+                                </div>
+                                <button name="action_librarian_issue_book"
+                                        type="object"
+                                        class="btn btn-primary btn-sm w-100 py-1 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-1"
+                                        style="font-size: 11px; border-radius: 5px;"
+                                        title="Issue / Borrow this Book">
+                                    <i class="fa fa-plus-circle" /> + Borrow
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 4. SEARCH VIEW                                            -->
+    <!-- ========================================================= -->
+    <record id="view_library_book_search" model="ir.ui.view">
+        <field name="name">library.book.search</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Search Books &amp; Media">
+                <field name="name" string="Search Title, Author, ISBN, Publisher or Category" 
+                       filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('isbn', 'ilike', self), ('author_display', 'ilike', self), ('publisher_id.name', 'ilike', self), ('category_id.name', 'ilike', self)]" />
+                <field name="author_ids" string="Author" />
+                <field name="material_type_id" string="Material Type" />
+                <field name="language_id" string="Language" />
+                <field name="language" string="Language (Legacy)" />
+                <field name="publisher_id" string="Publisher" />
+                <field name="category_id" string="Category" />
+                <field name="shelf_number" string="Shelf Number" />
+                <field name="isbn" string="ISBN" />
+                <separator/>
+                <filter string="Library (Physical)" name="filter_collection_physical" domain="[('collection_type', '=', 'physical')]" />
+                <filter string="E-Library (Digital)" name="filter_collection_electronic" domain="[('collection_type', '=', 'electronic')]" />
+                <separator/>
+                <!-- Language Filters -->
+                <filter string="English" name="filter_lang_english" domain="[('language', '=', 'english')]" />
+                <filter string="Sinhala" name="filter_lang_sinhala" domain="[('language', '=', 'sinhala')]" />
+                <filter string="Tamil" name="filter_lang_tamil" domain="[('language', '=', 'tamil')]" />
+                <filter string="Other Languages" name="filter_lang_other" domain="[('language', 'not in', ['english', 'sinhala', 'tamil'])]" />
+                <separator/>
+                <!-- Physical Library Material Filters -->
+                <filter string="Text Books" name="filter_type_text_book" domain="[('item_type', '=', 'text_book')]" />
+                <filter string="Reference Books" name="filter_type_reference_book" domain="[('item_type', '=', 'reference_book')]" />
+                <filter string="Encyclopedia" name="filter_type_encyclopedia" domain="[('item_type', '=', 'encyclopedia')]" />
+                <filter string="Novels" name="filter_type_novel" domain="[('item_type', '=', 'novel')]" />
+                <filter string="Past Papers" name="filter_type_past_paper" domain="[('item_type', 'in', ['past_paper', 'past_paper_marking'])]" />
+                <filter string="Research Papers" name="filter_type_research_paper" domain="[('item_type', '=', 'research_paper')]" />
+                <filter string="News Papers" name="filter_type_newspaper" domain="[('item_type', '=', 'newspaper')]" />
+                <filter string="Journals" name="filter_type_journal" domain="[('item_type', '=', 'journal')]" />
+                <filter string="Fiction" name="filter_type_fiction" domain="[('item_type', '=', 'fiction')]" />
+                <filter string="Magazines &amp; Periodicals" name="filter_type_magazine" domain="[('item_type', '=', 'magazine')]" />
+                <filter string="Gazettes" name="filter_type_gazette" domain="[('item_type', '=', 'gazette')]" />
+                <separator/>
+                <!-- Educator / Teacher Academic Material Filters -->
+                <filter string="Teacher &amp; Lecturer Materials" name="filter_teacher_materials" domain="[('is_teacher_material', '=', True)]" />
+                <filter string="Teacher Guides" name="filter_type_teacher_guide" domain="[('item_type', '=', 'teacher_guide')]" />
+                <filter string="Marking Schemes" name="filter_type_marking_scheme" domain="[('item_type', '=', 'marking_scheme')]" />
+                <filter string="Lesson Plans" name="filter_type_lesson_plan" domain="[('item_type', '=', 'lesson_plan')]" />
+                <separator/>
+                <!-- E-Library Material Filters -->
+                <filter string="E-Books" name="filter_type_ebook" domain="[('item_type', '=', 'ebook')]" />
+                <filter string="Audio Books" name="filter_type_audiobook" domain="[('item_type', '=', 'audiobook')]" />
+                <filter string="Online Databases" name="filter_type_online_db" domain="[('item_type', '=', 'online_database')]" />
+                <filter string="E-Journals" name="filter_type_ejournal" domain="[('item_type', '=', 'ejournal')]" />
+                <filter string="Documents &amp; Educational Videos" name="filter_type_docvid" domain="[('item_type', '=', 'educational_video')]" />
+                <filter string="Digital Past Papers &amp; Answers" name="filter_type_digital_pp" domain="[('item_type', '=', 'digital_past_paper')]" />
+                <filter string="E-Magazines" name="filter_type_emagazine" domain="[('item_type', '=', 'emagazine')]" />
+                <filter string="E-Newspapers" name="filter_type_enewspaper" domain="[('item_type', '=', 'enewspaper')]" />
+                <filter string="Digital Maps" name="filter_type_digital_map" domain="[('item_type', '=', 'digital_map')]" />
+                <separator/>
+                <!-- School Library Unit Filters -->
+                <filter string="Junior Library (Grades 1-5)" name="filter_unit_junior" domain="[('library_unit', '=', 'junior')]" />
+                <filter string="Senior Library (Grades 6-13)" name="filter_unit_senior" domain="[('library_unit', '=', 'senior')]" />
+                <separator/>
+                <!-- University Library Unit Filters -->
+                <filter string="Central Library" name="filter_unit_central" domain="[('library_unit', '=', 'central')]" />
+                <filter string="Faculty Branch" name="filter_unit_faculty" domain="[('library_unit', '=', 'faculty')]" />
+                <filter string="Departmental Unit" name="filter_unit_departmental" domain="[('library_unit', '=', 'departmental')]" />
+                <filter string="Research Archives" name="filter_unit_research" domain="[('library_unit', '=', 'research')]" />
+                <separator/>
+                <filter string="In Stock (Available to Borrow)" name="in_stock" domain="[('available_qty', '&gt;', 0)]" />
+                <filter string="Currently Issued" name="issued" domain="[('issued_qty', '&gt;', 0)]" />
+                <filter string="Out of Stock" name="out_of_stock" domain="[('available_qty', '&lt;=', 0)]" />
+                <group name="groupby">
+                    <filter string="Language" name="group_by_language" context="{'group_by': 'language_id'}" />
+                    <filter string="Library Unit" name="group_library_unit" context="{'group_by': 'library_unit'}" />
+                    <filter string="Library Section" name="group_by_collection_type" context="{'group_by': 'collection_type'}" />
+                    <filter string="Material Type" name="group_by_material_type" context="{'group_by': 'material_type_id'}" />
+                    <filter string="Teacher Material" name="group_teacher_material" context="{'group_by': 'is_teacher_material'}" />
+                    <filter string="Category" name="group_by_category" context="{'group_by': 'category_id'}" />
+                    <filter string="Shelf Number" name="group_by_shelf" context="{'group_by': 'shelf_number'}" />
+                    <filter string="Author" name="group_by_author" context="{'group_by': 'author_ids'}" />
+                    <filter string="Publisher" name="group_by_publisher" context="{'group_by': 'publisher_id'}" />
+                    <filter string="Availability Status" name="group_state" context="{'group_by': 'state'}" />
+                </group>
+                <searchpanel>
+                    <field name="collection_type" icon="fa-book" string="Collection" enable_counters="1" />
+                    <field name="library_unit" icon="fa-university" string="Library Level" enable_counters="1" />
+                    <field name="category_id" icon="fa-folder" string="Category" enable_counters="1" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- Dedicated Search View: Senior Library -->
+    <record id="view_library_book_search_senior" model="ir.ui.view">
+        <field name="name">library.book.search.senior</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Search Senior Library">
+                <field name="name" string="Search Title, Author, ISBN, Publisher or Category" 
+                       filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('isbn', 'ilike', self), ('author_display', 'ilike', self), ('publisher_id.name', 'ilike', self), ('category_id.name', 'ilike', self)]" />
+                <field name="author_ids" string="Author" />
+                <field name="material_type_id" string="Material Type" />
+                <field name="language_id" string="Language" />
+                <field name="language" string="Language (Legacy)" />
+                <field name="publisher_id" string="Publisher" />
+                <field name="category_id" string="Category" />
+                <field name="shelf_number" string="Shelf Number" />
+                <field name="isbn" string="ISBN" />
+                <separator/>
+                <filter string="In Stock (Available to Borrow)" name="in_stock" domain="[('available_qty', '&gt;', 0)]" />
+                <filter string="Currently Issued" name="issued" domain="[('issued_qty', '&gt;', 0)]" />
+                <filter string="Out of Stock" name="out_of_stock" domain="[('available_qty', '&lt;=', 0)]" />
+                <separator/>
+                <filter string="Text Books" name="filter_type_text_book" domain="[('item_type', '=', 'text_book')]" />
+                <filter string="Reference Books" name="filter_type_reference_book" domain="[('item_type', '=', 'reference_book')]" />
+                <filter string="Novels" name="filter_type_novel" domain="[('item_type', '=', 'novel')]" />
+                <filter string="Past Papers" name="filter_type_past_paper" domain="[('item_type', 'in', ['past_paper', 'past_paper_marking'])]" />
+                <group name="groupby">
+                    <filter string="Category" name="group_by_category" context="{'group_by': 'category_id'}" />
+                    <filter string="Shelf Number" name="group_by_shelf" context="{'group_by': 'shelf_number'}" />
+                    <filter string="Material Type" name="group_by_material_type" context="{'group_by': 'material_type_id'}" />
+                    <filter string="Language" name="group_by_language" context="{'group_by': 'language_id'}" />
+                    <filter string="Author" name="group_by_author" context="{'group_by': 'author_ids'}" />
+                    <filter string="Publisher" name="group_by_publisher" context="{'group_by': 'publisher_id'}" />
+                </group>
+                <searchpanel>
+                    <field name="category_id" icon="fa-folder" string="Senior Categories" enable_counters="1" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- Dedicated Search View: Junior Library -->
+    <record id="view_library_book_search_junior" model="ir.ui.view">
+        <field name="name">library.book.search.junior</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Search Junior Library">
+                <field name="name" string="Search Title, Author, ISBN, Publisher or Category" 
+                       filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('isbn', 'ilike', self), ('author_display', 'ilike', self), ('publisher_id.name', 'ilike', self), ('category_id.name', 'ilike', self)]" />
+                <field name="author_ids" string="Author" />
+                <field name="material_type_id" string="Material Type" />
+                <field name="language_id" string="Language" />
+                <field name="language" string="Language (Legacy)" />
+                <field name="publisher_id" string="Publisher" />
+                <field name="category_id" string="Category" />
+                <field name="shelf_number" string="Shelf Number" />
+                <field name="isbn" string="ISBN" />
+                <separator/>
+                <filter string="In Stock (Available to Borrow)" name="in_stock" domain="[('available_qty', '&gt;', 0)]" />
+                <filter string="Currently Issued" name="issued" domain="[('issued_qty', '&gt;', 0)]" />
+                <filter string="Out of Stock" name="out_of_stock" domain="[('available_qty', '&lt;=', 0)]" />
+                <group name="groupby">
+                    <filter string="Category" name="group_by_category" context="{'group_by': 'category_id'}" />
+                    <filter string="Shelf Number" name="group_by_shelf" context="{'group_by': 'shelf_number'}" />
+                    <filter string="Material Type" name="group_by_material_type" context="{'group_by': 'material_type_id'}" />
+                    <filter string="Language" name="group_by_language" context="{'group_by': 'language_id'}" />
+                    <filter string="Author" name="group_by_author" context="{'group_by': 'author_ids'}" />
+                </group>
+                <searchpanel>
+                    <field name="category_id" icon="fa-folder" string="Junior Categories" enable_counters="1" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- Dedicated Search View: E-Library -->
+    <record id="view_library_book_search_elibrary" model="ir.ui.view">
+        <field name="name">library.book.search.elibrary</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search string="Search E-Library Resources">
+                <field name="name" string="Search Title, Author, ISBN, Publisher or Category" 
+                       filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('isbn', 'ilike', self), ('author_display', 'ilike', self), ('publisher_id.name', 'ilike', self), ('category_id.name', 'ilike', self)]" />
+                <field name="author_ids" string="Author" />
+                <field name="material_type_id" string="Digital Media Type" />
+                <field name="language_id" string="Language" />
+                <field name="category_id" string="Digital Category" />
+                <field name="shelf_number" string="E-Shelf Number" />
+                <separator/>
+                <filter string="E-Books" name="filter_type_ebook" domain="[('item_type', '=', 'ebook')]" />
+                <filter string="Audio Books &amp; CDs" name="filter_type_audiobook" domain="[('item_type', 'in', ['audiobook', 'cd'])]" />
+                <filter string="Videos &amp; DVDs" name="filter_type_docvid" domain="[('item_type', 'in', ['educational_video', 'dvd'])]" />
+                <filter string="Digital Maps" name="filter_type_digital_map" domain="[('item_type', '=', 'digital_map')]" />
+                <filter string="E-Magazines" name="filter_type_emagazine" domain="[('item_type', '=', 'emagazine')]" />
+                <group name="groupby">
+                    <filter string="Digital Category" name="group_by_category" context="{'group_by': 'category_id'}" />
+                    <filter string="E-Shelf Number" name="group_by_shelf" context="{'group_by': 'shelf_number'}" />
+                    <filter string="Digital Media Type" name="group_by_material_type" context="{'group_by': 'material_type_id'}" />
+                    <filter string="Language" name="group_by_language" context="{'group_by': 'language_id'}" />
+                </group>
+                <searchpanel>
+                    <field name="category_id" icon="fa-folder" string="Digital Category" enable_counters="1" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- General Book / Inventory Pivot View -->
+    <record id="view_library_book_pivot" model="ir.ui.view">
+        <field name="name">library.book.pivot</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <pivot string="Inventory &amp; Stock Analysis" sample="1">
+                <field name="category_id" type="row" />
+                <field name="item_type" type="row" />
+                <field name="library_unit" type="col" />
+                <field name="total_qty" type="measure" />
+                <field name="available_qty" type="measure" />
+                <field name="issued_qty" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <!-- General Book / Inventory Graph View -->
+    <record id="view_library_book_graph" model="ir.ui.view">
+        <field name="name">library.book.graph</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <graph string="Inventory Breakdown by Category &amp; Unit" type="bar" sample="1">
+                <field name="category_id" />
+                <field name="total_qty" type="measure" />
+            </graph>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 5. DASHBOARD: BORROW BOOK ACTIONS (WITH '+' BUTTON)       -->
+    <!-- ========================================================= -->
+
+    <!-- Action: Borrow Physical Library Books & Materials -->
+    <record id="action_library_dashboard_borrow_physical" model="ir.actions.act_window">
+        <field name="name">Library</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_item_type': 'text_book', 'default_physical_item_type': 'text_book', 'search_default_filter_collection_physical': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click + on any book or physical material to issue it!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Borrow Junior Library (Early Years & Primary, Grades 1-5) -->
+    <record id="action_library_dashboard_borrow_junior" model="ir.actions.act_window">
+        <field name="name">Junior Library</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', '=', 'junior'), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'junior', 'default_item_type': 'text_book', 'default_physical_item_type': 'text_book', 'search_default_filter_unit_junior': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_junior" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click + on any Junior Library book or material to issue it!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Borrow Senior Library (Grades 6-13) -->
+    <record id="action_library_dashboard_borrow_senior" model="ir.actions.act_window">
+        <field name="name">Senior Library</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', '=', 'senior'), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'senior', 'default_item_type': 'text_book', 'default_physical_item_type': 'text_book', 'search_default_filter_unit_senior': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_senior" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click + on any Senior Library book or material to issue it!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: E-Library Digital Dashboard -->
+    <record id="action_library_dashboard_borrow_electronic" model="ir.actions.act_window">
+        <field name="name">E-Library</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('collection_type', '=', 'electronic')]</field>
+        <field name="context">{'default_collection_type': 'electronic', 'default_item_type': 'ebook', 'search_default_filter_collection_electronic': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_elibrary" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Access digital books, audio books, journals, databases, and e-learning resources!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: All Library Materials & Media Dashboard -->
+    <record id="action_library_dashboard_borrow_all" model="ir.actions.act_window">
+        <field name="name">All Library Materials</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click + on any book or media to quickly issue it to a student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Alias action_library_book to action_library_dashboard_borrow_all -->
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Issue</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 6. INVENTORY / STOCK ACTIONS (NO '+' BUTTON)              -->
+    <!-- ========================================================= -->
+
+    <!-- Action: All Inventory & Stock -->
+    <record id="action_library_inventory_all" model="ir.actions.act_window">
+        <field name="name">All Inventory &amp; Stock</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,pivot,graph,form</field>
+        <field name="context">{}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_library_book_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_library_book_graph')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Track and manage total stock quantities, locations, and copy status across all branches and collections.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Inventory Analytics -->
+    <record id="action_library_inventory_analytics" model="ir.actions.act_window">
+        <field name="name">Inventory &amp; Stock Analytics</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">pivot,graph,list,kanban</field>
+        <field name="context">{'search_default_group_by_category': 1, 'search_default_group_library_unit': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Track and manage total stock quantities, locations, and copy status across all branches and collections.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Junior Library Inventory Stock -->
+    <record id="action_library_inventory_junior" model="ir.actions.act_window">
+        <field name="name">Junior Library Inventory</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', '=', 'junior'), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'junior', 'search_default_filter_unit_junior': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_junior" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage and track physical inventory for Junior Library (Primary &amp; Early Years).
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Senior Library Inventory Stock -->
+    <record id="action_library_inventory_senior" model="ir.actions.act_window">
+        <field name="name">Senior Library Inventory</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', '=', 'senior'), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'senior', 'search_default_filter_unit_senior': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_senior" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage and track physical inventory for Senior Library (Grades 6 to 13).
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: E-Library / Digital Inventory Stock -->
+    <record id="action_library_inventory_elibrary" model="ir.actions.act_window">
+        <field name="name">E-Library Inventory</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('collection_type', '=', 'electronic')]</field>
+        <field name="context">{'default_collection_type': 'electronic', 'search_default_filter_collection_electronic': 1}</field>
+        <field name="search_view_id" ref="view_library_book_search_elibrary" />
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage and track digital materials, E-Books, Audio Books, and Digital Media Inventory.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Books Stock Only -->
+    <record id="action_library_inventory_books" model="ir.actions.act_window">
+        <field name="name">Books</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('item_type', '=', 'book')]</field>
+        <field name="context">{'default_item_type': 'book', 'default_collection_type': 'physical'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+    </record>
+
+    <!-- Action: CDs & DVDs Media Stock -->
+    <record id="action_library_inventory_media" model="ir.actions.act_window">
+        <field name="name">CDs &amp; DVDs</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('item_type', 'in', ['cd', 'dvd'])]</field>
+        <field name="context">{'default_item_type': 'cd', 'default_collection_type': 'electronic'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+    </record>
+
+    <!-- Action: Past Examination Papers Stock -->
+    <record id="action_library_inventory_past_papers" model="ir.actions.act_window">
+        <field name="name">Past Examination Papers</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('item_type', '=', 'past_paper')]</field>
+        <field name="context">{'default_item_type': 'past_paper', 'default_collection_type': 'physical'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 7. STUDENT PORTAL CATALOG ACTION                          -->
+    <!-- ========================================================= -->
+    <record id="action_library_book_student" model="ir.actions.act_window">
+        <field name="name">Library Catalog &amp; Stock Availability</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'create': False, 'delete': False, 'edit': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Search and explore available books and media in the library catalog!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Teacher & Lecturer Academic Materials -->
+    <record id="action_library_book_teacher_materials" model="ir.actions.act_window">
+        <field name="name">Teacher Academic Materials</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_teacher_material', '=', True)]</field>
+        <field name="context">{'default_is_teacher_material': True, 'default_target_audience': 'educators', 'default_item_type': 'teacher_guide'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add Teacher Guides, Marking Schemes, and Lesson Plans for Educators!
+            </p>
+        </field>
+    </record>
+    <!-- Action: Central Campus Library Catalog -->
+    <record id="action_library_inventory_central" model="ir.actions.act_window">
+        <field name="name">Central Campus Library Catalog</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', 'in', ('central', False)), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'central'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage books, volumes, and general reference materials in the Central Campus Library.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Faculty Branch Libraries Catalog -->
+    <record id="action_library_inventory_faculty" model="ir.actions.act_window">
+        <field name="name">Faculty Branch Library Catalog</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', 'in', ('faculty', 'departmental')), ('collection_type', '=', 'physical')]</field>
+        <field name="context">{'default_collection_type': 'physical', 'default_library_unit': 'faculty'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage specialized academic faculty and departmental branch library resources.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Research Archives & Special Collections Catalog -->
+    <record id="action_library_inventory_research" model="ir.actions.act_window">
+        <field name="name">Research Archives &amp; Special Collections</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('library_unit', '=', 'research')]</field>
+        <field name="context">{'default_library_unit': 'research'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_book_kanban_inventory')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_book_tree_inventory')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_book_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage university research archives, theses, dissertations, and rare manuscripts.
+            </p>
+        </field>
+    </record>
+</odoo>
