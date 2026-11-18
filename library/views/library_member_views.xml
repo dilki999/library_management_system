@@ -1,0 +1,2078 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Member List View -->
+    <record id="view_library_member_tree" model="ir.ui.view">
+        <field name="name">library.member.list</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <list string="Members" decoration-danger="state == 'blocked'" decoration-muted="state == 'draft'" decoration-warning="state == 'expired'">
+                <field name="currency_id" column_invisible="True" />
+                <field name="student_id_number" string="Student ID" class="fw-bold text-primary" />
+                <field name="member_number" class="fw-bold text-dark" />
+                <field name="name" class="fw-bold text-dark" />
+                <field name="member_category" string="Category" optional="show" widget="badge" 
+                       decoration-info="member_category in ['teacher', 'lecturer']" 
+                       decoration-success="member_category == 'student'" />
+                <field name="teaching_subject" string="Subject" optional="hide" />
+                <field name="student_class" string="Class" class="fw-bold text-primary" optional="show" invisible="institution_type != 'school'" />
+                <field name="school_id" column_invisible="True" />
+                <field name="department_id" string="School Section" optional="show" />
+                <field name="batch" string="Batch" optional="show" invisible="institution_type != 'university'" class="fw-bold text-info" />
+                <field name="school_name" column_invisible="True" />
+                <field name="grade" string="Grade" optional="hide" />
+                <field name="class_section" string="Section" optional="hide" />
+                <field name="joined_date" string="Start Date" optional="hide" />
+                <field name="expiry_date" string="Expiry Date" decoration-danger="state == 'expired'" optional="hide" />
+                <field name="membership_validity" string="Membership Validity" />
+                <field name="active_borrow_count" string="Active Loans" />
+                <field name="max_borrow_limit" string="Borrow Limit" optional="show" />
+                <field name="total_borrow_count" string="Total Borrows" optional="hide" />
+                <field name="ambition_id" string="Career Ambition" optional="show" />
+                <field name="unpaid_fines_total" string="Unpaid Fines (Rs.)" class="fw-bold text-danger" />
+                <field name="paid_fines_total" string="Paid Fines (Rs.)" optional="show" class="fw-bold text-success" />
+                <field name="waived_fines_total" string="Waived Fines (Rs.)" optional="show" class="fw-bold text-info" />
+                <field name="block_reason_display" string="Block Reason" optional="show" class="fw-bold text-danger" />
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'draft'"
+                       decoration-danger="state in ['expired', 'blocked']" />
+                <button name="action_view_all_borrows" type="object" string="History" class="btn btn-sm btn-outline-primary" title="View Full Borrowing History" groups="library.group_library_user,library.group_library_manager" />
+                <button name="action_unblock_membership" type="object" string="Unblock" class="btn btn-sm btn-primary" invisible="state != 'blocked'" groups="library.group_library_user,library.group_library_manager" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Member Form View -->
+    <record id="view_library_member_form" model="ir.ui.view">
+        <field name="name">library.member.form</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <form string="Library Member / Student Profile">
+                <header>
+                    <button name="action_activate_membership" string="Activate" type="object" class="oe_highlight btn-primary" invisible="state in ['active', 'expired', 'blocked']" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_renew_membership" string="Renew Membership (1 Year)" type="object" class="btn-primary fw-bold" invisible="state != 'expired'" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_block_membership" string="Block Member" type="object" class="btn-danger" invisible="state == 'blocked'" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_unblock_membership" string="Unblock Student" type="object" class="btn-primary fw-bold" invisible="state != 'blocked'" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_award_gold_tier" string="Award Gold" type="object" class="btn-warning fw-bold" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_award_silver_tier" string="Award Silver" type="object" class="btn-secondary fw-bold" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_award_bronze_tier" string="Award Bronze" type="object" class="btn-outline-danger fw-bold" groups="library.group_library_user,library.group_library_manager" />
+                    <button name="action_reset_tier_auto" string="Auto Calculate Tier" type="object" class="btn-outline-primary" invisible="reader_tier_auto" groups="library.group_library_user,library.group_library_manager" />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired,blocked" />
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1" />
+                    <field name="is_librarian" invisible="1" />
+                    <field name="can_borrow" invisible="1" />
+                    <field name="is_educator" invisible="1" />
+                    <field name="reader_tier_auto" invisible="1" />
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_all_borrows" type="object" class="oe_stat_button" icon="fa-trophy">
+                            <field name="books_read_count" widget="statinfo" string="Books Read" />
+                        </button>
+                        <button name="action_view_active_borrows" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="active_borrow_count" widget="statinfo" string="Active Loans" />
+                        </button>
+                        <button name="action_view_all_borrows" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="total_borrow_count" widget="statinfo" string="Borrow History" />
+                        </button>
+                        <button name="action_view_fines" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="unpaid_fines_total" widget="statinfo" string="Unpaid Fines" />
+                        </button>
+                        <button name="action_view_fines" type="object" class="oe_stat_button" icon="fa-check-circle" invisible="paid_fines_total == 0">
+                            <field name="paid_fines_total" widget="statinfo" string="Paid Fines" />
+                        </button>
+                        <button name="action_view_fines" type="object" class="oe_stat_button" icon="fa-gift" invisible="waived_fines_total == 0">
+                            <field name="waived_fines_total" widget="statinfo" string="Waived Fines" />
+                        </button>
+                    </div>
+                    <field name="avatar_image" invisible="1" />
+                    <div class="float-start me-3">
+                        <div invisible="not school_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <field name="school_logo" widget="image" options="{'size': [90, 90]}" style="max-width: 90px; max-height: 90px; object-fit: contain;" readonly="1" />
+                        </div>
+                        <div invisible="school_logo" class="p-2 bg-light border rounded-3 text-muted d-flex flex-column align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <i class="fa fa-university fa-2x text-primary mb-1" />
+                            <span class="small fw-semibold text-center" style="font-size: 10px;">School Logo</span>
+                        </div>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Member Name" class="text-muted small text-uppercase fw-semibold mb-0 d-block" />
+                        <h1 class="mt-0 mb-2">
+                            <field name="name" placeholder="Student Full Name..." class="fw-bold text-dark" />
+                        </h1>
+                        <!-- Clean, Modern Institutional Subtitle -->
+                        <div class="d-flex align-items-center gap-3 flex-wrap text-muted small">
+                            <!-- Student ID / Teacher ID -->
+                            <span invisible="not student_id_number or member_category != 'student'" class="fw-bold text-dark">
+                                <i class="fa fa-id-badge text-primary me-1" title="Student ID"/> Student ID: <field name="student_id_number" readonly="1" class="d-inline" />
+                            </span>
+                            <span invisible="not student_id_number or member_category == 'student'" class="fw-bold text-dark">
+                                <i class="fa fa-id-badge text-primary me-1" title="Teacher ID"/> Teacher ID: <field name="student_id_number" readonly="1" class="d-inline" />
+                            </span>
+                            <span invisible="not member_number" class="text-secondary">
+                                <i class="fa fa-credit-card text-muted me-1" title="Card Number"/> <field name="member_number" readonly="1" class="d-inline" />
+                            </span>
+
+                            <!-- School Name -->
+                            <span invisible="1" class="text-dark fw-bold">
+                                <i class="fa fa-university text-primary me-1" title="School"/> <field name="school_id" readonly="1" class="d-inline" />
+                            </span>
+
+                            <!-- Student Specific Details in Subtitle -->
+                            <span invisible="member_category != 'student' or not department_id" class="text-secondary">
+                                <i class="fa fa-sitemap text-info me-1" title="Section"/> <field name="department_id" readonly="1" class="d-inline" />
+                            </span>
+                            <span invisible="member_category != 'student' or not student_class" class="text-success fw-bold">
+                                <i class="fa fa-graduation-cap text-success me-1" title="Class"/> <field name="student_class" readonly="1" class="d-inline" />
+                            </span>
+
+                            <!-- Teacher Specific Details in Subtitle -->
+                            <span invisible="member_category == 'student' or not educator_designation" class="text-info fw-bold">
+                                <i class="fa fa-briefcase text-info me-1" title="Designation"/> <field name="educator_designation" readonly="1" class="d-inline" />
+                            </span>
+                            <span invisible="member_category == 'student' or not teaching_subject" class="text-secondary">
+                                <i class="fa fa-book text-success me-1" title="Teaching Subject"/> <field name="teaching_subject" readonly="1" class="d-inline" />
+                            </span>
+
+                            <!-- Status & Validity Pill -->
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" invisible="state != 'active'">
+                                <i class="fa fa-check-circle me-1" title="Active"/> <field name="membership_validity" readonly="1" class="d-inline" />
+                            </span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1" invisible="state != 'expired'">
+                                <i class="fa fa-exclamation-circle me-1" title="Expired"/> <field name="membership_validity" readonly="1" class="d-inline" />
+                            </span>
+                            <span class="badge bg-danger text-white rounded-pill px-2 py-1" invisible="state != 'blocked'">
+                                <i class="fa fa-ban me-1" title="Blocked"/> Blocked
+                            </span>
+                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'gold'">
+                                <i class="fa fa-trophy text-warning me-1" title="Gold Reader"/> Gold Champion Reader
+                            </span>
+                            <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'silver'">
+                                <i class="fa fa-medal text-secondary me-1" title="Silver Reader"/> Silver Reader
+                            </span>
+                            <span class="badge bg-danger-subtle text-dark border border-danger-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'bronze'">
+                                <i class="fa fa-award text-danger me-1" title="Bronze Reader"/> Bronze Reader
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Blocked Alert Banner with Explicit Reason -->
+                    <div class="alert alert-danger mb-3 p-3 d-flex align-items-start rounded shadow-sm" role="alert" invisible="state != 'blocked'">
+                        <i class="fa fa-ban fa-2x me-3 text-danger mt-1" title="Blocked Warning" />
+                        <div class="w-100">
+                            <strong class="fs-6 text-danger">Account is Blocked by Librarian!</strong><br/>
+                            <div class="mt-1">
+                                <span class="fw-bold">Reason for Suspension: </span>
+                                <field name="block_reason" readonly="1" class="d-inline fw-semibold text-danger" />
+                            </div>
+                            <div class="small text-muted mt-1">
+                                Notice: You cannot borrow any library books until your outstanding fine of <strong>Rs. <field name="unpaid_fines_total" readonly="1" class="d-inline" /> LKR</strong> is settled at the library circulation desk.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Expired Alert Banner -->
+                    <div class="alert alert-danger mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="state != 'expired'">
+                        <i class="fa fa-exclamation-triangle fa-2x me-3 text-danger" title="Expired Warning" />
+                        <div>
+                            <strong class="fs-6">Membership is Expired!</strong><br/>
+                            Your membership expired on <field name="expiry_date" readonly="1" class="oe_inline fw-bold" />. Please contact the librarian to renew your membership.
+                        </div>
+                    </div>
+
+                    <!-- 3. Unpaid Fines Alert Banner (when active but has unpaid fines) -->
+                    <div class="alert alert-warning mb-3 p-3 d-flex align-items-start rounded shadow-sm" role="alert" invisible="state == 'blocked' or unpaid_fines_total == 0">
+                        <i class="fa fa-money fa-2x me-3 text-warning mt-1" title="Unpaid Fines Warning" />
+                        <div>
+                            <strong class="fs-6 text-dark">Outstanding Fines &amp; Penalties Pending!</strong><br/>
+                            You currently have outstanding library fines totaling <strong>Rs. <field name="unpaid_fines_total" readonly="1" class="d-inline fw-bold text-danger" /> LKR</strong>. New book borrowings are restricted until all fines are settled.
+                        </div>
+                    </div>
+
+                    <!-- 4. Educator Notice Banner -->
+                    <div class="alert alert-info mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="not is_educator">
+                        <i class="fa fa-graduation-cap fa-2x me-3 text-info" title="Educator Profile" />
+                        <div>
+                            <strong class="fs-6 text-dark">Educator Profile: <field name="member_category" readonly="1" class="d-inline" /></strong><br/>
+                            Registered Academic Educator authorized to borrow exclusive teaching resources (Teacher Guides, Marking Schemes, and Lesson Plans). Educator Borrowing Limit: <strong><field name="max_borrow_limit" readonly="1" class="d-inline fw-bold" /> books</strong>.
+                        </div>
+                    </div>
+
+                    <!-- 4.1 Student Notice Banner -->
+                    <div class="alert alert-primary mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="member_category != 'student'">
+                        <i class="fa fa-book fa-2x me-3 text-primary" title="Student Policy" />
+                        <div>
+                            <strong class="fs-6 text-dark">Student Library Policy: Standard Borrowing Limit</strong><br/>
+                            Every student is entitled to a uniform borrowing limit of <strong>3 books</strong> simultaneously. In School, <strong>E-Library</strong> access is exclusive to Senior students (Grades 6–13) and Teachers.
+                        </div>
+                    </div>
+
+                    <!-- 5. Borrowing Policy & Eligibility Status Card -->
+                    <div class="card mb-3 p-3 border shadow-sm bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-dark"><i class="fa fa-shield text-primary me-1" />Library Borrowing Status &amp; Policy:</span>
+                            <field name="borrow_eligibility_status" widget="badge" 
+                                    decoration-success="can_borrow" 
+                                    decoration-danger="not can_borrow" />
+                        </div>
+                        <field name="borrow_restriction_reasons" widget="html" readonly="1" />
+                    </div>
+
+                    <group>
+                        <group string="Member &amp; Academic Details">
+                            <!-- Step 1: Select Member Category FIRST -->
+                            <field name="member_category" string="Member Category" widget="selection" class="fw-bold fs-6 text-primary" />
+
+                            <!-- Step 2: Auto-set School Name & Institution Type from General Settings -->
+                            <field name="school_id" invisible="1" />
+                            <field name="school_name" invisible="1" />
+                            <field name="institution_type" invisible="1" />
+
+                            <!-- Step 3A: STUDENT SPECIFIC FIELDS (Hidden for Teachers/Staff) -->
+                            <field name="library_tier" 
+                                   widget="radio" 
+                                   options="{'horizontal': True}" 
+                                   string="Library Level" 
+                                   invisible="member_category != 'student'"
+                                   required="member_category == 'student'" />
+
+                            <field name="department_id" 
+                                   string="School Section" 
+                                   widget="selection"
+                                   domain="[('institution_type', '=', 'school'), ('library_unit', '=?', library_tier)]"
+                                   placeholder="Select Section (e.g. Lower Primary, Upper Primary, Middle School)..." 
+                                   invisible="member_category != 'student'" 
+                                   required="member_category == 'student'"
+                                   options="{'no_create': True, 'no_open': True}" />
+
+                            <field name="grade_id" 
+                                   string="Grade Level" 
+                                   widget="selection"
+                                   domain="[('section_id', '=?', department_id)]"
+                                   placeholder="Select Grade..." 
+                                   invisible="member_category != 'student'" 
+                                   required="member_category == 'student'" 
+                                   options="{'no_create': True, 'no_open': True}" />
+                            <field name="grade" invisible="1" />
+
+                            <field name="class_section" 
+                                   string="Class Section" 
+                                   placeholder="e.g. A, B, C, D..." 
+                                   invisible="member_category != 'student'" 
+                                   required="member_category == 'student'" />
+
+                            <field name="student_class" string="Class Summary" readonly="1" invisible="member_category != 'student'" class="fw-bold text-primary" />
+                            <field name="student_id_number" string="Student ID" placeholder="e.g. 10-A-001" invisible="member_category != 'student'" />
+
+                            <!-- Step 3B: TEACHER & STAFF SPECIFIC FIELDS (Hidden for Students) -->
+                            <field name="educator_title" string="Honorific Title" invisible="member_category == 'student'" />
+                            <field name="educator_designation" string="Designation" widget="selection" placeholder="Select Designation..." invisible="member_category == 'student'" />
+                            <field name="teaching_subject" string="Teaching Subject" widget="selection" placeholder="Select Teaching Subject..." invisible="member_category == 'student'" />
+                            <field name="student_id_number" string="Teacher ID" placeholder="e.g. TID-001" invisible="member_category == 'student'" />
+                            <field name="staff_code_id" string="Staff Code" placeholder="Select or type code (e.g. EMP-1042)..." invisible="member_category == 'student'" options="{'no_create_edit': False, 'no_quick_create': False}" />
+                            <field name="employee_code" invisible="1" />
+
+                            <!-- Step 4: General Contact & Card Information -->
+                            <field name="member_number" string="Library Card Number" readonly="1" invisible="member_category != 'student'" />
+                            <field name="email" string="Email Address" placeholder="e.g. member@example.com" />
+                            <field name="phone" string="Contact Phone" placeholder="e.g. +94 77 123 4567" />
+                            <field name="address" string="Residential Address" placeholder="Street Address, City..." />
+                            <field name="block_reason" string="Block Reason" invisible="state != 'blocked'" />
+                            <field name="partner_id" string="Accounting Partner" readonly="1" invisible="not partner_id" groups="account.group_account_user,library.group_library_manager" />
+                        </group>
+                        <group string="Membership &amp; Validity">
+                            <field name="state" widget="badge" string="Membership Status"
+                                   decoration-success="state == 'active'"
+                                   decoration-danger="state in ['expired', 'blocked']"
+                                   decoration-muted="state == 'draft'"
+                                   readonly="not is_librarian" />
+                            <field name="joined_date" string="Membership Start Date" readonly="not is_librarian" />
+                            <field name="expiry_date" string="Membership Expiry Date" readonly="not is_librarian" />
+                            <field name="membership_validity" string="Validity &amp; Remaining Days" readonly="1" class="fw-bold text-primary" />
+                            <field name="max_borrow_limit" string="Borrow Limit" readonly="member_category == 'student' or not is_librarian" help="Standard borrow limit is fixed at 3 books for all students, and 10 books for teachers." />
+                            <field name="active" invisible="1" />
+                        </group>
+                    </group>
+
+                    <!--  Career Ambition & Interest Section -->
+                    <div class="card mb-3 p-3 border shadow-sm bg-light">
+                        <h5 class="fw-bold text-dark mb-3"><i class="fa fa-compass text-primary me-2" />Career Ambition &amp; Interest</h5>
+                        <div class="row g-3">
+                            <!-- 1. Primary Career Ambition -->
+                            <div class="col-md-6 border-end">
+                                <label for="ambition_id" string="Career Ambition:" class="fw-bold text-dark mb-1 d-block" />
+                                <field name="ambition_id" placeholder="Choose career (e.g. Doctor, Software Engineer, Influencer, Player)..." class="fw-bold fs-6 mb-2" />
+                                <div invisible="not ambition_id">
+                                    <label for="ambition_category_ids" string="Recommended Book Categories:" class="small text-muted fw-bold mb-1 d-block" />
+                                    <field name="ambition_category_ids" widget="many2many_tags" class="mb-2" />
+                                    <div>
+                                        <button name="action_view_recommended_books" type="object" string="Browse Career Ambition Books" class="btn btn-primary btn-sm fw-bold" invisible="ambition_book_count == 0" />
+                                        <span class="text-muted small ms-2" invisible="ambition_book_count == 0">(<field name="ambition_book_count" readonly="1" class="d-inline fw-bold" />books in stock)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Interests / Passions -->
+                            <div class="col-md-6">
+                                <label for="interest_ids" string="Interests &amp; Passions (Hobbies and Careers):" class="fw-bold text-dark mb-1 d-block" />
+                                <field name="interest_ids" widget="many2many_tags" placeholder="Select interests &amp; passions (e.g. Social Media, Sports, Robotics, Art)..." class="mb-2" />
+                                <div invisible="not interest_ids">
+                                    <button name="action_view_interest_books" type="object" string="Browse Interest Books" class="btn btn-outline-primary btn-sm fw-bold" invisible="interest_book_count == 0" />
+                                    <span class="text-muted small ms-2" invisible="interest_book_count == 0">(<field name="interest_book_count" readonly="1" class="d-inline fw-bold" />matching books)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="Currently Borrowed Books" name="active_borrowings">
+                            <field name="active_borrow_ids" readonly="1">
+                                <list decoration-danger="state == 'expired'" decoration-info="state == 'issued'">
+                                    <field name="name" string="Issue Ref" />
+                                    <field name="book_id" string="Book Title" class="fw-bold" />
+                                    <field name="book_author_display" string="Author" />
+                                    <field name="book_isbn" string="ISBN" />
+                                    <field name="book_publisher_id" string="Publisher" optional="show" />
+                                    <field name="borrow_date" string="Issued Date" />
+                                    <field name="return_due_date" string="Due Date" />
+                                    <field name="countdown_status" string="Countdown Status" widget="badge"
+                                           decoration-warning="state == 'issued'"
+                                           decoration-danger="state == 'expired'" />
+                                    <field name="return_condition" widget="badge" string="Condition" optional="show"
+                                           decoration-success="return_condition == 'good'"
+                                           decoration-warning="return_condition == 'damaged'"
+                                           decoration-danger="return_condition == 'lost'" />
+                                    <field name="fine_reason" string="Penalty Reason" optional="show" class="fw-bold text-danger" />
+                                    <field name="days_overdue" string="Overdue Days" invisible="days_overdue == 0" />
+                                    <field name="late_fee_amount" string="Late Fee (Rs.)" invisible="late_fee_amount == 0" optional="show" />
+                                    <field name="damage_fine_amount" string="Damage Fine (Rs.)" invisible="damage_fine_amount == 0" optional="show" />
+                                    <field name="total_fine_amount" string="Total Fine (Rs.)" invisible="total_fine_amount == 0" class="fw-bold text-danger" />
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'issued'"
+                                           decoration-danger="state == 'expired'" />
+                                    <button name="action_return_book" type="object" string="Return Book" class="btn-primary btn-sm" groups="library.group_library_user,library.group_library_manager" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fines &amp; Penalties" name="member_fines">
+                            <field name="fine_borrow_ids" readonly="1">
+                                <list decoration-danger="fine_state == 'unpaid'" decoration-success="fine_state == 'paid'" decoration-info="fine_state == 'waived'">
+                                    <field name="currency_id" column_invisible="True" />
+                                    <field name="name" string="Issue Ref" />
+                                    <field name="book_id" string="Book Title" class="fw-bold text-dark" />
+                                    <field name="book_library_unit" widget="badge" string="Library" decoration-info="book_library_unit == 'junior'" decoration-primary="book_library_unit == 'senior'" optional="show" />
+                                    <field name="return_condition" widget="badge" string="Condition"
+                                           decoration-success="return_condition == 'good'"
+                                           decoration-warning="return_condition == 'damaged'"
+                                           decoration-danger="return_condition == 'lost'" />
+                                    <field name="fine_reason" string="Penalty Reason" class="fw-bold text-danger" />
+                                    <field name="borrow_date" string="Issued Date" optional="show" />
+                                    <field name="return_due_date" string="Due Date" />
+                                    <field name="actual_return_date" string="Returned Date" optional="show" />
+                                    <field name="days_overdue" string="Overdue Days" optional="show" />
+                                    <field name="late_fee_amount" string="Late Fee (Rs.)" optional="show" sum="Total Late Fees" />
+                                    <field name="damage_fine_amount" string="Damage Fine (Rs.)" optional="show" sum="Total Damage Fees" />
+                                    <field name="total_fine_amount" string="Total Fine Due (Rs.)" class="fw-bold text-danger" sum="Total Fines Due" />
+                                    <field name="fine_state" widget="badge" string="Fine Status"
+                                           decoration-danger="fine_state == 'unpaid'"
+                                           decoration-success="fine_state == 'paid'"
+                                           decoration-info="fine_state == 'waived'" />
+                                    <field name="fine_paid_date" string="Settled Date" optional="show" />
+                                    <field name="fine_waived_date" string="Waived Date" optional="show" />
+                                    <field name="invoice_id" string="Invoice" optional="show" widget="many2one" />
+                                    <button name="action_download_invoice" type="object" string="PDF Invoice" icon="fa-download" class="btn btn-sm btn-outline-secondary" invisible="not invoice_id" groups="library.group_library_user,library.group_library_manager" />
+                                    <button name="action_pay_fine" type="object" string="Settle Fine" class="btn btn-sm btn-primary" invisible="fine_state != 'unpaid' or total_fine_amount == 0" groups="library.group_library_user,library.group_library_manager" />
+                                    <button name="action_waive_fine" type="object" string="Waive Fine" class="btn btn-sm btn-warning" invisible="fine_state != 'unpaid' or total_fine_amount == 0" groups="library.group_library_manager" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="All Borrowing History" name="all_borrowings">
+                            <field name="borrow_ids" readonly="1">
+                                <list decoration-success="state == 'returned'"
+                                      decoration-danger="state == 'expired'"
+                                      decoration-info="state == 'issued'">
+                                    <field name="name" string="Issue Ref" />
+                                    <field name="book_id" string="Book Title" class="fw-bold" />
+                                    <field name="book_author_display" string="Author" />
+                                    <field name="book_isbn" string="ISBN" />
+                                    <field name="book_publisher_id" string="Publisher" optional="show" />
+                                    <field name="borrow_date" string="Issued Date" />
+                                    <field name="return_due_date" string="Due Date" />
+                                    <field name="actual_return_date" string="Returned Date" />
+                                    <field name="countdown_status" string="Countdown Status" widget="badge" />
+                                    <field name="return_condition" widget="badge" string="Condition" optional="show"
+                                           decoration-success="return_condition == 'good'"
+                                           decoration-warning="return_condition == 'damaged'"
+                                           decoration-danger="return_condition == 'lost'" />
+                                    <field name="fine_reason" string="Penalty Reason" optional="show" class="fw-bold text-danger" />
+                                    <field name="late_fee_amount" string="Late Fee (Rs.)" optional="show" />
+                                    <field name="damage_fine_amount" string="Damage Fine (Rs.)" optional="show" />
+                                    <field name="total_fine_amount" string="Total Fine (Rs.)" class="fw-bold text-danger" />
+                                    <field name="fine_state" widget="badge"
+                                           decoration-danger="fine_state == 'unpaid'"
+                                           decoration-success="fine_state == 'paid'"
+                                           decoration-info="fine_state == 'waived'" />
+                                    <field name="state" widget="badge"
+                                           decoration-muted="state == 'draft'"
+                                           decoration-info="state == 'issued'"
+                                           decoration-success="state == 'returned'"
+                                           decoration-danger="state == 'expired'" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Member Kanban View (Odoo 19 compliant t-name="card") -->
+    <record id="view_library_member_kanban" model="ir.ui.view">
+        <field name="name">library.member.kanban</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="student_id_number" />
+                <field name="member_number" />
+                <field name="institution_type" />
+                <field name="school_id" />
+                <field name="department_id" />
+                <field name="degree_program_id" />
+                <field name="batch" />
+                <field name="student_class" />
+                <field name="school_name" />
+                <field name="grade" />
+                <field name="class_section" />
+                <field name="email" />
+                <field name="avatar_image" />
+                <field name="active_borrow_count" />
+                <field name="expiry_date" />
+                <field name="membership_validity" />
+                <field name="block_reason_display" />
+                <field name="state" />
+                <field name="member_category" />
+                <field name="educator_designation" />
+                <field name="teaching_subject" />
+                <field name="is_educator" />
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full" style="width: 60px; min-width: 60px; height: 60px;">
+                            <field name="avatar_image" widget="image" class="w-100 h-100 m-0" options="{'img_class': 'rounded-circle object-fit-cover w-100 h-100 border shadow-sm'}" />
+                        </aside>
+                        <main class="ps-2 flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="o_kanban_record_title fs-6 text-dark fw-bold"><field name="name" /></strong>
+                                <field name="state" widget="badge"
+                                       decoration-success="state == 'active'"
+                                       decoration-danger="state in ['expired', 'blocked']"
+                                       decoration-muted="state == 'draft'" />
+                            </div>
+                            <!-- School Mode Badges -->
+                            <t t-if="record.institution_type.raw_value != 'university'">
+                                <div class="d-flex gap-1 align-items-center mb-1 flex-wrap">
+                                    <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                        ID: <field name="student_id_number" />
+                                    </span>
+                                    <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                        Card: <field name="member_number" />
+                                    </span>
+                                    <!-- For Teachers & Staff: NO class badge, show designation / subject instead -->
+                                    <t t-if="record.member_category.raw_value in ['teacher', 'staff']">
+                                        <span t-if="record.educator_designation.raw_value" class="badge shadow-sm" style="background-color: #1e6042 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                            <field name="educator_designation" />
+                                        </span>
+                                        <span t-if="record.teaching_subject.raw_value" class="badge shadow-sm" style="background-color: #0284c7 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                            <field name="teaching_subject" />
+                                        </span>
+                                    </t>
+                                    <!-- For Students: show Class badge -->
+                                    <t t-else="">
+                                        <span t-if="record.student_class.raw_value" class="badge shadow-sm" style="background-color: #1e6042 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                            Class: <field name="student_class" />
+                                        </span>
+                                    </t>
+                                </div>
+                                <t t-if="record.school_name.raw_value">
+                                    <div class="text-muted small mb-1">
+                                        <i class="fa fa-graduation-cap me-1" title="School" /> <field name="school_name" />
+                                        <t t-if="record.member_category.raw_value not in ['teacher', 'staff'] and record.grade.raw_value">
+                                            (<field name="grade" />)
+                                        </t>
+                                    </div>
+                                </t>
+                            </t>
+                            <!-- University Mode Badges -->
+                            <t t-if="record.institution_type.raw_value == 'university'">
+                                <div class="d-flex gap-1 align-items-center mb-1 flex-wrap">
+                                    <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                        ID: <field name="student_id_number" />
+                                    </span>
+                                    <span class="badge shadow-sm" style="background-color: #000000 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                        Card: <field name="member_number" />
+                                    </span>
+                                    <span t-if="record.batch.raw_value" class="badge shadow-sm" style="background-color: #1d4ed8 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
+                                        Batch: <field name="batch" />
+                                    </span>
+                                </div>
+                                <div class="text-primary small fw-semibold mb-1">
+                                    <i class="fa fa-university me-1" title="University" /><field name="school_id" />
+                                </div>
+                                <div t-if="record.department_id.raw_value" class="text-muted small mb-1">
+                                    <i class="fa fa-graduation-cap me-1 text-success" title="Faculty" /><field name="department_id" />
+                                    <t t-if="record.degree_program_id.raw_value"> - <field name="degree_program_id" /></t>
+                                </div>
+                            </t>
+                            <div class="text-dark small fw-semibold"><field name="membership_validity" /></div>
+                            <t t-if="record.state.raw_value == 'blocked' and record.block_reason_display.raw_value">
+                                <div class="badge bg-danger-subtle text-danger border border-danger small fw-bold mt-1 text-wrap text-start w-100 p-1">
+                                    <i class="fa fa-ban me-1" /> <t t-out="record.block_reason_display.value" />
+                                </div>
+                            </t>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Member Search View -->
+    <record id="view_library_member_search" model="ir.ui.view">
+        <field name="name">library.member.search</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <search string="Search Members">
+                <field name="name" />
+                <field name="student_id_number" />
+                <field name="student_class" string="Class (e.g. 9-C)" />
+                <field name="member_number" />
+                <field name="institution_type" />
+                <field name="school_id" />
+                <field name="department_id" string="Department or Section" />
+                <field name="school_name" />
+                <field name="grade" />
+                <field name="class_section" />
+                <field name="library_tier" />
+                <field name="reader_tier" />
+                <field name="unpaid_fines_total" />
+                <filter string="Active Members" name="active_members" domain="[('state', '=', 'active')]" />
+                <filter string="Expired Members" name="expired_members" domain="[('state', '=', 'expired')]" />
+                <filter string="Blocked Members" name="blocked_members" domain="[('state', '=', 'blocked')]" />
+                <separator/>
+                <filter string="Junior Library" name="filter_junior_tier" domain="[('library_tier', '=', 'junior')]" />
+                <filter string="Senior Library" name="filter_senior_tier" domain="[('library_tier', '=', 'senior')]" />
+                <separator/>
+                <filter string="Early Years (EYFS)" name="filter_section_eyfs" domain="['|', ('department_id.code', '=', 'EYFS'), ('department_id.name', 'ilike', 'Early Years')]" />
+                <filter string="Lower Primary (Grades 1 - 2)" name="filter_section_lprim" domain="['|', ('department_id.code', '=', 'LPRIM'), ('department_id.name', 'ilike', 'Lower Primary')]" />
+                <filter string="Upper Primary (Grades 3 - 5)" name="filter_section_uprim" domain="['|', ('department_id.code', '=', 'UPRIM'), ('department_id.name', 'ilike', 'Upper Primary')]" />
+                <separator/>
+                <filter string="Middle School (Grades 6 - 8)" name="filter_section_middle" domain="['|', ('department_id.code', '=', 'MID'), ('department_id.name', 'ilike', 'Middle School')]" />
+                <filter string="Upper Secondary (Grades 9 - 10)" name="filter_section_usec" domain="['|', ('department_id.code', '=', 'USEC'), ('department_id.name', 'ilike', 'Upper Secondary')]" />
+                <filter string="Senior Secondary (Grades 11 - 13)" name="filter_section_ssec" domain="['|', ('department_id.code', '=', 'SSEC'), ('department_id.name', 'ilike', 'Senior Secondary')]" />
+                <separator/>
+                <filter string="With Outstanding Fines" name="filter_has_fines" domain="[('unpaid_fines_total', '&gt;', 0)]" />
+                <filter string="No Fines" name="filter_no_fines" domain="[('unpaid_fines_total', '&lt;=', 0)]" />
+                <separator/>
+                <filter string="Award-Winning Readers" name="filter_award_readers" domain="[('reader_tier', 'in', ['gold', 'silver', 'bronze', 'platinum'])]" />
+                <separator/>
+                <filter string="School Students" name="filter_school_members" domain="[('institution_type', '=', 'school')]" />
+                <filter string="University Members" name="filter_uni_members" domain="[('institution_type', '=', 'university')]" />
+                <filter string="Public Library Readers" name="filter_public_members" domain="[('institution_type', '=', 'public')]" />
+                <separator/>
+                <filter string="School Teachers" name="filter_teachers" domain="[('member_category', '=', 'teacher')]" />
+                <filter string="University Lecturers" name="filter_lecturers" domain="[('member_category', '=', 'lecturer')]" />
+                <filter string="All Educators" name="filter_all_educators" domain="[('member_category', 'in', ['teacher', 'lecturer'])]" />
+                <group name="groupby">
+                    <filter string="Section" name="group_by_department" context="{'group_by': 'department_id'}" />
+                    <filter string="Class" name="group_by_class" context="{'group_by': 'student_class'}" />
+                    <filter string="Grade" name="group_by_grade" context="{'group_by': 'grade'}" />
+                    <filter string="Library Tier" name="group_by_library_tier" context="{'group_by': 'library_tier'}" />
+                    <filter string="Honor Tier" name="group_by_reader_tier" context="{'group_by': 'reader_tier'}" />
+                    <filter string="Member Category" name="group_by_member_category" context="{'group_by': 'member_category'}" />
+                    <filter string="Institution Type" name="group_by_institution_type" context="{'group_by': 'institution_type'}" />
+                    <filter string="School Name" name="group_by_school_id" context="{'group_by': 'school_id'}" />
+                    <filter string="Membership Status" name="group_by_state" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for All Members / Students (Universal Directory) -->
+    <record id="action_library_member" model="ir.actions.act_window">
+        <field name="name">All Students Directory</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', 'in', ['school', 'private_school']), ('member_category', '=', 'student')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new student to the school library!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for University Undergraduates Directory -->
+    <record id="action_library_member_university" model="ir.actions.act_window">
+        <field name="name">University Undergraduates</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'university'), ('member_category', '=', 'student')]</field>
+        <field name="context">{'default_institution_type': 'university', 'default_member_category': 'student', 'search_default_group_by_department': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new University Undergraduate Student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for Junior Library Students (All Junior) -->
+    <record id="action_library_member_junior" model="ir.actions.act_window">
+        <field name="name">Junior Library Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), ('library_tier', '=', 'junior')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'junior', 'search_default_group_by_department': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Junior Library student (EYFS to Upper Primary: Grades 1 - 5)!
+            </p>
+        </field>
+    </record>
+
+    <!-- Junior Section 1: EYFS -->
+    <record id="action_library_member_eyfs" model="ir.actions.act_window">
+        <field name="name">Early Years (EYFS)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'EYFS'), ('department_id.name', 'ilike', 'Early Years')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'junior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Early Years (EYFS: Playgroup, Nursery, LKG, UKG) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Junior Section 2: Lower Primary -->
+    <record id="action_library_member_lower_primary" model="ir.actions.act_window">
+        <field name="name">Lower Primary (Grades 1 - 2)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'LPRIM'), ('department_id.name', 'ilike', 'Lower Primary')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'junior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Lower Primary (Grade 1 &amp; Grade 2) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Junior Section 3: Upper Primary -->
+    <record id="action_library_member_upper_primary" model="ir.actions.act_window">
+        <field name="name">Upper Primary (Grades 3 - 5)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'UPRIM'), ('department_id.name', 'ilike', 'Upper Primary')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'junior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Upper Primary (Grade 3, Grade 4 &amp; Grade 5) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for Senior Library Students (All Senior) -->
+    <record id="action_library_member_senior" model="ir.actions.act_window">
+        <field name="name">Senior Library Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), ('library_tier', '=', 'senior')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'senior', 'search_default_group_by_department': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Senior Library student (Middle School to Senior Secondary: Grades 6 - 13)!
+            </p>
+        </field>
+    </record>
+
+    <!-- Senior Section 1: Middle School -->
+    <record id="action_library_member_middle" model="ir.actions.act_window">
+        <field name="name">Middle School (Grades 6 - 8)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'MID'), ('department_id.name', 'ilike', 'Middle School')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'senior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Middle School (Grade 6, Grade 7 &amp; Grade 8) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Senior Section 2: Upper Secondary (O/L) -->
+    <record id="action_library_member_upper_secondary" model="ir.actions.act_window">
+        <field name="name">Upper Secondary (Grades 9 - 10)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'USEC'), ('department_id.name', 'ilike', 'Upper Secondary')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'senior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Upper Secondary (Grade 9 &amp; Grade 10) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Senior Section 3: Senior Secondary (A/L) -->
+    <record id="action_library_member_senior_secondary" model="ir.actions.act_window">
+        <field name="name">Senior Secondary (Grades 11 - 13)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('member_category', '=', 'student'), '|', ('department_id.code', '=', 'SSEC'), ('department_id.name', 'ilike', 'Senior Secondary')]</field>
+        <field name="context">{'default_institution_type': 'school', 'default_member_category': 'student', 'default_library_tier': 'senior', 'search_default_group_by_class': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new Senior Secondary (Grade 11, Grade 12 &amp; Grade 13) student!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for All Educators (Teachers &amp; Lecturers) -->
+    <record id="action_library_member_educators" model="ir.actions.act_window">
+        <field name="name">Teachers &amp; Lecturers Directory</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('member_category', 'in', ['teacher', 'lecturer'])]</field>
+        <field name="context">{'default_member_category': 'teacher', 'default_institution_type': 'school'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new School Teacher or University Lecturer!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for School Teachers -->
+    <record id="action_library_member_teachers" model="ir.actions.act_window">
+        <field name="name">School Teachers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', 'in', ['school', 'private_school']), ('member_category', 'in', ['teacher', 'staff'])]</field>
+        <field name="context">{'default_member_category': 'teacher', 'default_institution_type': 'school'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new School Teacher!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for University Lecturers -->
+    <record id="action_library_member_lecturers" model="ir.actions.act_window">
+        <field name="name">University Lecturers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'university'), ('member_category', '=', 'lecturer')]</field>
+        <field name="context">{'default_member_category': 'lecturer', 'default_institution_type': 'university'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register a new University Lecturer or Professor!
+            </p>
+        </field>
+    </record>
+
+    <!-- Blocked Students Specialized List View -->
+    <record id="view_library_member_blocked_tree" model="ir.ui.view">
+        <field name="name">library.member.blocked.list</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <list string="Blocked Students" decoration-danger="1 == 1">
+                <field name="currency_id" column_invisible="True" />
+                <field name="student_id_number" string="Student ID" class="fw-bold text-danger" />
+                <field name="member_number" string="Library Card No" class="fw-bold text-dark" />
+                <field name="name" string="Student Name" class="fw-bold text-dark" />
+                <field name="student_class" string="Class" class="fw-bold text-dark" />
+                <field name="school_name" string="School" optional="hide" />
+                <field name="active_borrow_count" string="Active Loans" class="fw-bold text-dark" />
+                <field name="unpaid_fines_total" string="Unpaid Fines (Rs.)" class="fw-bold text-danger" />
+                <field name="block_reason_display" string="Block Reason" class="fw-bold text-danger" />
+                <field name="state" widget="badge" decoration-danger="state == 'blocked'" />
+                <button name="action_unblock_membership" type="object" string="Unblock" class="btn btn-sm btn-primary" groups="library.group_library_user,library.group_library_manager" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Action for Blocked Students (Librarian) -->
+    <record id="action_library_member_blocked" model="ir.actions.act_window">
+        <field name="name">Blocked Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_library_member_blocked_tree" />
+        <field name="domain">[('institution_type', 'in', ['school', 'private_school']), ('state', '=', 'blocked')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_state': 'blocked', 'default_institution_type': 'school', 'search_default_blocked_members': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No students are currently blocked. All memberships are in good standing!
+            </p>
+        </field>
+    </record>
+
+    <!-- Grade 1 Actions -->
+    <record id="action_library_member_grade_1" model="ir.actions.act_window">
+        <field name="name">Grade 1 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1')]</field>
+        <field name="context">{'default_grade': 'Grade 1'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 1 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_1_a" model="ir.actions.act_window">
+        <field name="name">Grade 1-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 1', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 1-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_1_b" model="ir.actions.act_window">
+        <field name="name">Grade 1-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 1', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 1-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_1_c" model="ir.actions.act_window">
+        <field name="name">Grade 1-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 1', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 1-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_1_d" model="ir.actions.act_window">
+        <field name="name">Grade 1-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 1', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 1-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 2 Actions -->
+    <record id="action_library_member_grade_2" model="ir.actions.act_window">
+        <field name="name">Grade 2 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2')]</field>
+        <field name="context">{'default_grade': 'Grade 2'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 2 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_2_a" model="ir.actions.act_window">
+        <field name="name">Grade 2-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 2', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 2-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_2_b" model="ir.actions.act_window">
+        <field name="name">Grade 2-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 2', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 2-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_2_c" model="ir.actions.act_window">
+        <field name="name">Grade 2-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 2', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 2-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_2_d" model="ir.actions.act_window">
+        <field name="name">Grade 2-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 2', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 2-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 3 Actions -->
+    <record id="action_library_member_grade_3" model="ir.actions.act_window">
+        <field name="name">Grade 3 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3')]</field>
+        <field name="context">{'default_grade': 'Grade 3'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 3 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_3_a" model="ir.actions.act_window">
+        <field name="name">Grade 3-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 3', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 3-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_3_b" model="ir.actions.act_window">
+        <field name="name">Grade 3-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 3', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 3-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_3_c" model="ir.actions.act_window">
+        <field name="name">Grade 3-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 3', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 3-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_3_d" model="ir.actions.act_window">
+        <field name="name">Grade 3-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 3', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 3-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 4 Actions -->
+    <record id="action_library_member_grade_4" model="ir.actions.act_window">
+        <field name="name">Grade 4 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4')]</field>
+        <field name="context">{'default_grade': 'Grade 4'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 4 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_4_a" model="ir.actions.act_window">
+        <field name="name">Grade 4-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 4', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 4-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_4_b" model="ir.actions.act_window">
+        <field name="name">Grade 4-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 4', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 4-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_4_c" model="ir.actions.act_window">
+        <field name="name">Grade 4-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 4', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 4-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_4_d" model="ir.actions.act_window">
+        <field name="name">Grade 4-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 4', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 4-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 5 Actions -->
+    <record id="action_library_member_grade_5" model="ir.actions.act_window">
+        <field name="name">Grade 5 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5')]</field>
+        <field name="context">{'default_grade': 'Grade 5'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 5 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_5_a" model="ir.actions.act_window">
+        <field name="name">Grade 5-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 5', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 5-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_5_b" model="ir.actions.act_window">
+        <field name="name">Grade 5-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 5', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 5-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_5_c" model="ir.actions.act_window">
+        <field name="name">Grade 5-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 5', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 5-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_5_d" model="ir.actions.act_window">
+        <field name="name">Grade 5-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 5', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 5-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 6 Actions -->
+    <record id="action_library_member_grade_6" model="ir.actions.act_window">
+        <field name="name">Grade 6 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6')]</field>
+        <field name="context">{'default_grade': 'Grade 6'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 6 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_6_a" model="ir.actions.act_window">
+        <field name="name">Grade 6-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 6', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 6-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_6_b" model="ir.actions.act_window">
+        <field name="name">Grade 6-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 6', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 6-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_6_c" model="ir.actions.act_window">
+        <field name="name">Grade 6-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 6', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 6-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_6_d" model="ir.actions.act_window">
+        <field name="name">Grade 6-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 6', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 6-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 7 Actions -->
+    <record id="action_library_member_grade_7" model="ir.actions.act_window">
+        <field name="name">Grade 7 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7')]</field>
+        <field name="context">{'default_grade': 'Grade 7'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 7 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_7_a" model="ir.actions.act_window">
+        <field name="name">Grade 7-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 7', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 7-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_7_b" model="ir.actions.act_window">
+        <field name="name">Grade 7-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 7', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 7-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_7_c" model="ir.actions.act_window">
+        <field name="name">Grade 7-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 7', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 7-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_7_d" model="ir.actions.act_window">
+        <field name="name">Grade 7-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 7', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 7-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 8 Actions -->
+    <record id="action_library_member_grade_8" model="ir.actions.act_window">
+        <field name="name">Grade 8 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8')]</field>
+        <field name="context">{'default_grade': 'Grade 8'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 8 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_8_a" model="ir.actions.act_window">
+        <field name="name">Grade 8-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 8', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 8-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_8_b" model="ir.actions.act_window">
+        <field name="name">Grade 8-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 8', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 8-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_8_c" model="ir.actions.act_window">
+        <field name="name">Grade 8-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 8', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 8-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_8_d" model="ir.actions.act_window">
+        <field name="name">Grade 8-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 8', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 8-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 9 Actions -->
+    <record id="action_library_member_grade_9" model="ir.actions.act_window">
+        <field name="name">Grade 9 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9')]</field>
+        <field name="context">{'default_grade': 'Grade 9'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 9 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_9_a" model="ir.actions.act_window">
+        <field name="name">Grade 9-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 9', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 9-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_9_b" model="ir.actions.act_window">
+        <field name="name">Grade 9-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 9', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 9-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_9_c" model="ir.actions.act_window">
+        <field name="name">Grade 9-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 9', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 9-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_9_d" model="ir.actions.act_window">
+        <field name="name">Grade 9-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 9', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 9-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 10 Actions -->
+    <record id="action_library_member_grade_10" model="ir.actions.act_window">
+        <field name="name">Grade 10 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10')]</field>
+        <field name="context">{'default_grade': 'Grade 10'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 10 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_10_a" model="ir.actions.act_window">
+        <field name="name">Grade 10-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 10', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 10-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_10_b" model="ir.actions.act_window">
+        <field name="name">Grade 10-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 10', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 10-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_10_c" model="ir.actions.act_window">
+        <field name="name">Grade 10-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 10', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 10-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_10_d" model="ir.actions.act_window">
+        <field name="name">Grade 10-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 10', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 10-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 11 Actions -->
+    <record id="action_library_member_grade_11" model="ir.actions.act_window">
+        <field name="name">Grade 11 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11')]</field>
+        <field name="context">{'default_grade': 'Grade 11'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 11 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_11_a" model="ir.actions.act_window">
+        <field name="name">Grade 11-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 11', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 11-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_11_b" model="ir.actions.act_window">
+        <field name="name">Grade 11-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 11', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 11-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_11_c" model="ir.actions.act_window">
+        <field name="name">Grade 11-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 11', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 11-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_11_d" model="ir.actions.act_window">
+        <field name="name">Grade 11-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 11', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 11-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 12 Actions -->
+    <record id="action_library_member_grade_12" model="ir.actions.act_window">
+        <field name="name">Grade 12 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12')]</field>
+        <field name="context">{'default_grade': 'Grade 12'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 12 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_12_a" model="ir.actions.act_window">
+        <field name="name">Grade 12-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 12', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 12-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_12_b" model="ir.actions.act_window">
+        <field name="name">Grade 12-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 12', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 12-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_12_c" model="ir.actions.act_window">
+        <field name="name">Grade 12-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 12', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 12-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_12_d" model="ir.actions.act_window">
+        <field name="name">Grade 12-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 12', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 12-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Grade 13 Actions -->
+    <record id="action_library_member_grade_13" model="ir.actions.act_window">
+        <field name="name">Grade 13 Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13')]</field>
+        <field name="context">{'default_grade': 'Grade 13'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 13 student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_13_a" model="ir.actions.act_window">
+        <field name="name">Grade 13-A Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13'), ('class_section', '=', 'A')]</field>
+        <field name="context">{'default_grade': 'Grade 13', 'default_class_section': 'A'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 13-A student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_13_b" model="ir.actions.act_window">
+        <field name="name">Grade 13-B Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13'), ('class_section', '=', 'B')]</field>
+        <field name="context">{'default_grade': 'Grade 13', 'default_class_section': 'B'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 13-B student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_13_c" model="ir.actions.act_window">
+        <field name="name">Grade 13-C Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13'), ('class_section', '=', 'C')]</field>
+        <field name="context">{'default_grade': 'Grade 13', 'default_class_section': 'C'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 13-C student to the library!</p>
+        </field>
+    </record>
+
+    <record id="action_library_member_grade_13_d" model="ir.actions.act_window">
+        <field name="name">Grade 13-D Students</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13'), ('class_section', '=', 'D')]</field>
+        <field name="context">{'default_grade': 'Grade 13', 'default_class_section': 'D'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a Grade 13-D student to the library!</p>
+        </field>
+    </record>
+
+    <!-- Action for Student / Member Own Profile -->
+    <record id="action_my_library_member_profile" model="ir.actions.act_window">
+        <field name="name">My Membership Profile</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'create': False, 'delete': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Your student membership profile &amp; card details.
+            </p>
+        </field>
+    </record>
+
+    <!-- ========================================== -->
+    <!--  TOP READERS LEADERBOARD VIEWS & ACTIONS -->
+    <!-- ========================================== -->
+
+    <!-- 1. Top Readers Leaderboard List View -->
+    <record id="view_library_member_leaderboard_tree" model="ir.ui.view">
+        <field name="name">library.member.leaderboard.list</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <list string="Top Readers Leaderboard" decoration-warning="reader_tier == 'gold'" decoration-info="reader_tier == 'silver'" decoration-muted="reader_tier == 'none'" default_order="reading_points desc, books_read_count desc">
+                <field name="currency_id" column_invisible="True" />
+                <field name="reader_tier" widget="badge" string="Honor Tier"
+                       decoration-warning="reader_tier == 'gold'"
+                       decoration-info="reader_tier == 'silver'"
+                       decoration-danger="reader_tier == 'bronze'"
+                       decoration-success="reader_tier == 'platinum'"
+                       decoration-muted="reader_tier == 'none'" />
+                <field name="student_id_number" string="Student ID" class="fw-bold text-primary" />
+                <field name="name" string="Student Name" class="fw-bold text-dark" />
+                <field name="library_tier" widget="badge" string="Library" decoration-info="library_tier == 'junior'" decoration-primary="library_tier == 'senior'" optional="show" />
+                <field name="student_class" string="Class" class="fw-bold" />
+                <field name="grade" string="Grade" optional="show" />
+                <field name="class_section" string="Section" optional="hide" />
+                <field name="books_read_count" string="Books Read" class="fw-bold fs-6 text-success" />
+                <field name="active_borrow_count" string="Active Loans" optional="show" />
+                <field name="reading_points" string="Reading XP" class="fw-bold fs-6 text-warning" />
+                <field name="unpaid_fines_total" string="Fines Due (Rs.)" widget="monetary" decoration-danger="unpaid_fines_total &gt; 0" class="fw-bold" optional="show" />
+                <field name="paid_fines_total" string="Paid Fines" widget="monetary" optional="hide" />
+                <field name="total_fines_accrued" string="Total Fines" widget="monetary" optional="hide" />
+                <field name="ambition_id" string="Career Ambition" optional="show" />
+                <field name="reader_award_date" string="Award Date" optional="show" />
+                <button name="action_award_gold_tier" type="object" string="Gold" class="btn btn-sm btn-warning" title="Award Gold Champion Tier" groups="library.group_library_user,library.group_library_manager" />
+                <button name="action_award_silver_tier" type="object" string="Silver" class="btn btn-sm btn-secondary" title="Award Silver Reader Tier" groups="library.group_library_user,library.group_library_manager" />
+                <button name="action_award_bronze_tier" type="object" string="Bronze" class="btn btn-sm btn-outline-danger" title="Award Bronze Reader Tier" groups="library.group_library_user,library.group_library_manager" />
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. Top Readers Leaderboard Kanban View -->
+    <record id="view_library_member_leaderboard_kanban" model="ir.ui.view">
+        <field name="name">library.member.leaderboard.kanban</field>
+        <field name="model">library.member</field>
+        <field name="arch" type="xml">
+            <kanban default_order="reading_points desc, books_read_count desc" class="o_kanban_dashboard" sample="1">
+                <field name="id" />
+                <field name="name" />
+                <field name="student_id_number" />
+                <field name="student_class" />
+                <field name="grade" />
+                <field name="library_tier" />
+                <field name="avatar_image" />
+                <field name="books_read_count" />
+                <field name="reading_points" />
+                <field name="reader_tier" />
+                <field name="unpaid_fines_total" />
+                <field name="ambition_id" />
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="oe_kanban_global_click p-3 rounded-3 shadow-sm border {{record.reader_tier.raw_value == 'gold' ? 'border-warning border-2 bg-warning-subtle' : (record.reader_tier.raw_value == 'silver' ? 'border-secondary border-2 bg-light' : (record.reader_tier.raw_value == 'bronze' ? 'border-danger border-1' : 'border-light'))}}">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="position-relative">
+                                    <t t-if="record.avatar_image.raw_value">
+                                        <img t-att-src="kanban_image('library.member', 'avatar_image', record.id.raw_value)" class="rounded-circle shadow-sm" style="width: 65px; height: 65px; object-fit: cover;" />
+                                    </t>
+                                    <t t-else="">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white shadow-sm" style="width: 65px; height: 65px; font-size: 24px; font-weight: bold;">
+                                            <t t-esc="record.name.value.slice(0, 1)" />
+                                        </div>
+                                    </t>
+                                    <span t-if="record.reader_tier.raw_value == 'gold'" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-warning text-dark fs-6" title="Gold Champion"></span>
+                                    <span t-elif="record.reader_tier.raw_value == 'silver'" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-secondary text-white fs-6" title="Silver Reader"></span>
+                                    <span t-elif="record.reader_tier.raw_value == 'bronze'" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger text-white fs-6" title="Bronze Reader"></span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <h5 class="mb-0 fw-bold text-dark"><field name="name" /></h5>
+                                        <span t-attf-class="badge {{record.reader_tier.raw_value == 'gold' ? 'bg-warning text-dark' : (record.reader_tier.raw_value == 'silver' ? 'bg-secondary text-white' : (record.reader_tier.raw_value == 'bronze' ? 'bg-danger text-white' : 'bg-light text-muted border'))}} fs-7 fw-bold">
+                                            <t t-esc="record.reader_tier.value" />
+                                        </span>
+                                    </div>
+                                    <div class="d-flex gap-2 mb-2 flex-wrap align-items-center">
+                                        <span class="badge bg-dark text-white fw-bold"><field name="student_id_number" /></span>
+                                        <span class="badge bg-primary text-white fw-bold"><field name="student_class" /></span>
+                                        <span t-if="record.library_tier.raw_value == 'junior'" class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-semibold">Junior Library</span>
+                                        <span t-elif="record.library_tier.raw_value == 'senior'" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle fw-semibold">Senior Library</span>
+                                    </div>
+                                    <div class="row g-2 text-center mt-2 pt-2 border-top">
+                                        <div class="col-4 border-end">
+                                            <div class="fs-5 fw-bold text-success"><field name="books_read_count" /></div>
+                                            <div class="small text-muted text-uppercase fw-semibold" style="font-size: 10px;">Books Read</div>
+                                        </div>
+                                        <div class="col-4 border-end">
+                                            <div class="fs-5 fw-bold text-warning"> <field name="reading_points" /></div>
+                                            <div class="small text-muted text-uppercase fw-semibold" style="font-size: 10px;">Reading XP</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <t t-if="record.unpaid_fines_total.raw_value &gt; 0">
+                                                <div class="fs-6 fw-bold text-danger">Rs. <field name="unpaid_fines_total" /></div>
+                                                <div class="small text-danger text-uppercase fw-semibold" style="font-size: 10px;">Fine Due</div>
+                                            </t>
+                                            <t t-else="">
+                                                <div class="fs-6 fw-bold text-success">Rs. 0</div>
+                                                <div class="small text-success text-uppercase fw-semibold" style="font-size: 10px;">No Fine</div>
+                                            </t>
+                                        </div>
+                                    </div>
+                                    <div t-if="record.ambition_id.value" class="mt-2 text-muted small">
+                                        <i class="fa fa-graduation-cap me-1 text-primary" /> <field name="ambition_id" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: All Top Readers (Overall School) -->
+    <record id="action_library_top_readers_leaderboard" model="ir.actions.act_window">
+        <field name="name">Top Readers Leaderboard (Grades 1-13)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Recognize and celebrate student reading achievements across Grade 1 to 13!
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Junior Library Top Readers (Overall Junior) -->
+    <record id="action_library_top_readers_junior" model="ir.actions.act_window">
+        <field name="name">Junior Library Top Readers (Grades 1 - 5)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('grade', 'in', ['Nursery', 'Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'])]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Junior Library Top Readers Leaderboard (Early Years to Grade 5).
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Central Campus Top Undergrad Readers -->
+    <record id="action_library_top_readers_central" model="ir.actions.act_window">
+        <field name="name">Central Campus Top Undergrad Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'university'), ('member_category', '=', 'student')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_order': 'reading_points desc, books_read_count desc', 'default_institution_type': 'university'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Recognize and celebrate top undergraduate readers across University Faculties!
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Early Years Top Readers -->
+    <record id="action_library_top_readers_early_years" model="ir.actions.act_window">
+        <field name="name">Early Years - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('grade', 'in', ['Nursery', 'Kindergarten'])]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Early Years Top Readers Leaderboard (Nursery &amp; Kindergarten).
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Senior Library Top Readers (Overall Senior) -->
+    <record id="action_library_top_readers_senior" model="ir.actions.act_window">
+        <field name="name">Senior Library Top Readers (Grades 6 - 13)</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('institution_type', '=', 'school'), ('grade', 'in', ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'Grade 13'])]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Senior Library Top Readers Leaderboard (Middle School &amp; Senior: Grades 6 to 13).
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action:  Gold Champion Readers -->
+    <record id="action_library_top_readers_gold" model="ir.actions.act_window">
+        <field name="name">Gold Champion Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('reader_tier', '=', 'gold')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_reader_tier': 'gold', 'default_order': 'reading_points desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No students currently in the Gold Champion tier.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action:  Silver Readers -->
+    <record id="action_library_top_readers_silver" model="ir.actions.act_window">
+        <field name="name">Silver Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('reader_tier', '=', 'silver')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_reader_tier': 'silver', 'default_order': 'reading_points desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No students currently in the Silver tier.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action:  Bronze Readers -->
+    <record id="action_library_top_readers_bronze" model="ir.actions.act_window">
+        <field name="name">Bronze Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('reader_tier', '=', 'bronze')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_reader_tier': 'bronze', 'default_order': 'reading_points desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No students currently in the Bronze tier.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 1 Top Readers -->
+    <record id="action_library_top_readers_grade_1" model="ir.actions.act_window">
+        <field name="name">Grade 1 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 1')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 1', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 1 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 2 Top Readers -->
+    <record id="action_library_top_readers_grade_2" model="ir.actions.act_window">
+        <field name="name">Grade 2 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 2')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 2', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 2 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 3 Top Readers -->
+    <record id="action_library_top_readers_grade_3" model="ir.actions.act_window">
+        <field name="name">Grade 3 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 3')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 3', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 3 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 4 Top Readers -->
+    <record id="action_library_top_readers_grade_4" model="ir.actions.act_window">
+        <field name="name">Grade 4 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 4')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 4', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 4 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 5 Top Readers -->
+    <record id="action_library_top_readers_grade_5" model="ir.actions.act_window">
+        <field name="name">Grade 5 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 5')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 5', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 5 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 6 Top Readers -->
+    <record id="action_library_top_readers_grade_6" model="ir.actions.act_window">
+        <field name="name">Grade 6 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 6')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 6', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 6 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 7 Top Readers -->
+    <record id="action_library_top_readers_grade_7" model="ir.actions.act_window">
+        <field name="name">Grade 7 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 7')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 7', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 7 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 8 Top Readers -->
+    <record id="action_library_top_readers_grade_8" model="ir.actions.act_window">
+        <field name="name">Grade 8 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 8')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 8', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 8 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 9 Top Readers -->
+    <record id="action_library_top_readers_grade_9" model="ir.actions.act_window">
+        <field name="name">Grade 9 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 9')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 9', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 9 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 10 Top Readers -->
+    <record id="action_library_top_readers_grade_10" model="ir.actions.act_window">
+        <field name="name">Grade 10 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 10')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 10', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 10 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 11 Top Readers -->
+    <record id="action_library_top_readers_grade_11" model="ir.actions.act_window">
+        <field name="name">Grade 11 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 11')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 11', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 11 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 12 Top Readers -->
+    <record id="action_library_top_readers_grade_12" model="ir.actions.act_window">
+        <field name="name">Grade 12 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 12')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 12', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 12 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Leaderboard Action: Grade 13 Top Readers -->
+    <record id="action_library_top_readers_grade_13" model="ir.actions.act_window">
+        <field name="name">Grade 13 - Top Readers</field>
+        <field name="res_model">library.member</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('grade', '=', 'Grade 13')]</field>
+        <field name="search_view_id" ref="view_library_member_search" />
+        <field name="context">{'default_grade': 'Grade 13', 'default_order': 'reading_points desc, books_read_count desc'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_library_member_leaderboard_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_library_member_leaderboard_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_library_member_form')})]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Grade 13 Top Readers Leaderboard.
+            </p>
+        </field>
+    </record>
+
+</odoo>
