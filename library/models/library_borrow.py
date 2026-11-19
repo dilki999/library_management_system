@@ -144,7 +144,13 @@ class LibraryBorrow(models.Model):
         compute='_compute_is_junior_only_section',
         string='Is Junior Only Section',
     )
-    book_id = fields.Many2one('library.book', string='Book', required=True, tracking=True)
+    book_id = fields.Many2one(
+        'library.book',
+        string='Book',
+        required=True,
+        default=lambda self: self.env.context.get('default_book_id') or False,
+        tracking=True,
+    )
     book_library_unit = fields.Selection(related='book_id.library_unit', string='Book Unit', readonly=True, store=True)
     book_item_type = fields.Selection(related='book_id.item_type', string='Material Type', readonly=True, store=True)
     book_isbn = fields.Char(string='ISBN', related='book_id.isbn', readonly=False, store=True)
@@ -277,6 +283,26 @@ class LibraryBorrow(models.Model):
         string='School Section',
         tracking=True,
     )
+    borrow_department_id_domain = fields.Char(
+        compute='_compute_borrow_department_id_domain',
+        readonly=True,
+        store=False,
+    )
+
+    @api.depends('borrow_institution_type', 'borrow_school_library_unit')
+    def _compute_borrow_department_id_domain(self):
+        for rec in self:
+            if rec.borrow_institution_type == 'school':
+                if rec.borrow_school_library_unit == 'senior':
+                    rec.borrow_department_id_domain = "[('institution_type', '=', 'school'), ('library_unit', '=', 'senior')]"
+                else:
+                    rec.borrow_department_id_domain = "[('institution_type', '=', 'school')]"
+            elif rec.borrow_institution_type == 'university':
+                rec.borrow_department_id_domain = "[('institution_type', '=', 'university')]"
+            elif rec.borrow_institution_type == 'public':
+                rec.borrow_department_id_domain = "[('institution_type', '=', 'public')]"
+            else:
+                rec.borrow_department_id_domain = "[]"
     borrow_batch = fields.Selection([
         ('21.1', 'Batch 21.1'),
         ('21.2', 'Batch 21.2'),
@@ -570,26 +596,12 @@ class LibraryBorrow(models.Model):
             if self.borrow_school_id:
                 domain.append(('school_id', '=', self.borrow_school_id.id))
             
-            # Dynamically filter active sections based on General Settings permissions for selected library unit
-            IrConfig = self.env['ir.config_parameter'].sudo()
+            # Filter school sections based on library unit: Senior Library strictly shows 3 senior sections (Middle School, Senior, Post Senior)
             unit = self.borrow_school_library_unit or 'junior'
-            prefix = f'library.{unit}_access_' if unit in ['junior', 'senior', 'elibrary'] else 'library.junior_access_'
-            
-            sec_mapping = {
-                'eyfs': ['pre_grade', 'EYFS'],
-                'lprim': ['lower_primary', 'LPRIM', 'PRIM'],
-                'uprim': ['upper_primary', 'UPRIM'],
-                'mid': ['middle', 'MID'],
-                'usec': ['senior', 'USEC', 'SEC'],
-                'ssec': ['post_senior', 'SSEC', 'SEN', 'COL'],
-            }
-            allowed_codes = []
-            for sec_k, codes in sec_mapping.items():
-                if IrConfig.get_param(f'{prefix}{sec_k}', 'True') == 'True':
-                    allowed_codes.extend(codes)
-            
-            if allowed_codes:
-                dept_domain.append(('code', 'in', allowed_codes))
+            if unit == 'senior':
+                dept_domain.append(('library_unit', '=', 'senior'))
+            else:
+                dept_domain.append(('institution_type', '=', 'school'))
 
         if self.borrow_department_id and self.borrow_member_category == 'student':
             domain.append(('department_id', '=', self.borrow_department_id.id))
@@ -687,7 +699,10 @@ class LibraryBorrow(models.Model):
 
     @api.onchange('borrow_category_id', 'borrow_item_type', 'library_unit_filter', 'borrow_school_library_unit', 'member_id', 'borrow_department_id', 'borrow_grade_id')
     def _onchange_borrow_item_type(self):
-        domain = [('state', '=', 'available')]
+        if self.book_id:
+            domain = ['|', ('state', '=', 'available'), ('id', '=', self.book_id.id)]
+        else:
+            domain = [('state', '=', 'available')]
 
         if self.borrow_school_library_unit == 'elibrary' or self.library_unit_filter == 'elibrary':
             domain.append(('collection_type', '=', 'electronic'))
@@ -745,6 +760,13 @@ class LibraryBorrow(models.Model):
         if code in ['POST_SENIOR', 'SSEC', 'SEN', 'COL'] or 'post senior' in name or any(g in grade for g in ['Grade 12', 'Grade 13', 'Year 12', 'Year 13']):
             return 'ssec'
         return 'eyfs'
+
+    @api.constrains('borrow_date', 'state')
+    def _check_borrow_date(self):
+        today = fields.Date.today()
+        for rec in self:
+            if rec.state == 'issued' and rec.borrow_date and rec.borrow_date != today:
+                raise ValidationError(_("The Issued Date must be the current date (%s) as books can only be issued at the moment of circulation.") % today)
 
     @api.constrains('member_id', 'book_id', 'borrow_department_id', 'borrow_grade_id')
     def _check_borrow_library_unit_policy(self):

@@ -934,24 +934,31 @@ class LibraryBook(models.Model):
         days = int(self.env['ir.config_parameter'].sudo().get_param('library.return_days', '10')) if calc_enabled else 10
         today = fields.Date.today()
         unit = 'elibrary' if self.collection_type == 'electronic' else (self.library_unit if self.library_unit in ['junior', 'senior'] else False)
+        
+        ctx = {
+            'default_book_id': self.id,
+            'default_scan_isbn': self.barcode or self.isbn or False,
+            'default_borrow_item_type': self.item_type,
+            'default_borrow_category_id': self.category_id.id if self.category_id else False,
+            'default_borrow_school_library_unit': unit,
+            'default_library_unit_filter': unit or self.library_unit,
+            'default_borrow_date': today,
+            'default_return_due_date': today + timedelta(days=days),
+            'default_borrow_member_category': 'student',
+            'default_borrow_institution_type': 'school',
+        }
+        if unit == 'junior':
+            ctx['default_library_unit_school_junior'] = 'junior'
+        elif unit == 'senior':
+            ctx['default_library_unit_school_senior'] = 'senior'
+
         return {
             'name': f"Issue Material: {self.name}",
             'type': 'ir.actions.act_window',
             'res_model': 'library.borrow',
             'view_mode': 'form',
             'target': 'current',
-            'context': {
-                'default_book_id': self.id,
-                'default_scan_isbn': self.barcode or self.isbn or False,
-                'default_borrow_item_type': self.item_type,
-                'default_borrow_category_id': self.category_id.id if self.category_id else False,
-                'default_borrow_school_library_unit': unit,
-                'default_library_unit_filter': unit or self.library_unit,
-                'default_library_unit_school_junior': 'junior' if unit == 'junior' else False,
-                'default_library_unit_school_senior': 'senior' if unit == 'senior' else False,
-                'default_borrow_date': today,
-                'default_return_due_date': today + timedelta(days=days),
-            }
+            'context': ctx,
         }
 
     def action_add_stock(self):

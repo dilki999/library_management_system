@@ -166,8 +166,9 @@
                         <div class="row g-3 align-items-end" invisible="borrow_member_category != 'student'">
                             <!-- Section: All 6 school sections available for School Library (Junior, Senior, E-Library) -->
                             <div class="col-md-3">
+                                <field name="borrow_department_id_domain" invisible="1" />
                                 <label for="borrow_department_id" class="fw-bold text-muted small text-uppercase mb-1 d-block">Section</label>
-                                <field name="borrow_department_id" domain="[('institution_type', '=', 'school')]" nolabel="1" placeholder="Select Section..." class="w-100" options="{'no_create': True, 'no_open': True}" />
+                                <field name="borrow_department_id" domain="borrow_department_id_domain" nolabel="1" placeholder="Select Section..." class="w-100" options="{'no_create': True, 'no_open': True}" />
                             </div>
 
                             <!-- Grade (Filtered by Section) -->
@@ -289,7 +290,7 @@
                     <group>
                         <group string="Item to Issue">
                             <field name="scan_isbn" string="Scan Barcode / ISBN" placeholder="Scan book barcode or enter ISBN (Auto-selects book)..." readonly="state != 'draft'" class="fw-bold fs-6 text-primary mb-1" />
-                            <field name="book_id" string="Book Title" placeholder="Book Title (Auto-selected on scan or search)..." domain="[('state', '=', 'available')]" context="{'borrow_member_id': member_id, 'is_junior_context': is_junior_only_section, 'borrow_school_library_unit': borrow_school_library_unit, 'borrow_item_type': borrow_item_type, 'borrow_category_id': borrow_category_id}" options="{'no_create': True}" class="fw-bold fs-6 mb-1" />
+                            <field name="book_id" string="Book Title" placeholder="Book Title (Auto-selected on scan or search)..." domain="['|', ('state', '=', 'available'), ('id', '=?', book_id)]" context="{'borrow_member_id': member_id, 'is_junior_context': is_junior_only_section, 'borrow_school_library_unit': borrow_school_library_unit, 'borrow_item_type': borrow_item_type, 'borrow_category_id': borrow_category_id}" options="{'no_create': True}" class="fw-bold fs-6 mb-1" />
                             <field name="borrow_category_id" string="Category" placeholder="Auto-populated from book or select..." options="{'no_create': True}" class="mb-1" />
                             <field name="borrow_item_type" string="Material Type" class="mb-1" />
                             <field name="book_price" string="Book Price (Rs.)" readonly="1" invisible="not book_id" class="fw-bold text-dark" />
@@ -308,7 +309,7 @@
                         </group>
                         <group string="Issue &amp; Return Schedule">
                             <field name="is_librarian" invisible="1" />
-                            <field name="borrow_date" string="Issued Date" readonly="not is_librarian" />
+                            <field name="borrow_date" string="Issued Date" readonly="1" force_save="1" />
                             <field name="return_due_date" string="Due Date" readonly="not is_librarian" />
                             <field name="actual_return_date" string="Returned Date" invisible="not actual_return_date" readonly="not is_librarian" />
                             <field name="book_price" string="Book Price (Rs.)" readonly="1" class="fw-bold text-dark" invisible="not book_id" />
