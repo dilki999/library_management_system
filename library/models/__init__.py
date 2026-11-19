@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from . import library_type
 from . import library_material_type
 from . import library_language
 from . import library_author

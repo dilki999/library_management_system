@@ -59,3 +59,6 @@ access_library_material_type_manager,library.material.type.manager,model_library
 access_library_language_student,library.language.student,model_library_language,library.group_library_student,1,0,0,0
 access_library_language_user,library.language.user,model_library_language,library.group_library_user,1,1,1,1
 access_library_language_manager,library.language.manager,model_library_language,library.group_library_manager,1,1,1,1
+access_library_type_student,library.type.student,model_library_type,library.group_library_student,1,0,0,0
+access_library_type_user,library.type.user,model_library_type,library.group_library_user,1,1,1,1
+access_library_type_manager,library.type.manager,model_library_type,library.group_library_manager,1,1,1,1

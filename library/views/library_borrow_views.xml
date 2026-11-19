@@ -155,8 +155,8 @@
                             <field name="borrow_institution_type" invisible="1" />
                             <field name="borrow_school_id" invisible="1" />
 
-                            <!-- Library Branch (Junior Library vs Senior Library for School Student) -->
-                            <div class="col-md-4" invisible="borrow_member_category != 'student'">
+                            <!-- Library Branch (Junior Library vs Senior Library vs E-Library for School Student or Teacher) -->
+                            <div class="col-md-4">
                                 <label for="borrow_school_library_unit" class="fw-bold text-muted small text-uppercase mb-1 d-block">Library</label>
                                 <field name="borrow_school_library_unit" widget="selection" class="w-100 fw-bold text-success" />
                             </div>

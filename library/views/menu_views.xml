@@ -316,6 +316,13 @@
               groups="group_library_user,group_library_manager"
               sequence="12" />
 
+    <menuitem id="menu_library_config_types"
+              name="Library Types"
+              parent="menu_library_configuration"
+              action="action_library_type"
+              groups="group_library_user,group_library_manager"
+              sequence="12" />
+
     <menuitem id="menu_library_config_material_types"
               name="Material Types"
               parent="menu_library_configuration"

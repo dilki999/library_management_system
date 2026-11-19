@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- School Libraries -->
+        <record id="library_type_junior" model="library.type">
+            <field name="name">Junior Library</field>
+            <field name="code">junior</field>
+            <field name="sequence">1</field>
+            <field name="institution_type">school</field>
+            <field name="description">Junior School Library for Primary &amp; Early Years students.</field>
+        </record>
+
+        <record id="library_type_senior" model="library.type">
+            <field name="name">Senior Library</field>
+            <field name="code">senior</field>
+            <field name="sequence">2</field>
+            <field name="institution_type">school</field>
+            <field name="description">Senior School Library for Middle School, Senior, and Post Senior students.</field>
+        </record>
+
+        <record id="library_type_elibrary" model="library.type">
+            <field name="name">E-Library</field>
+            <field name="code">elibrary</field>
+            <field name="sequence">3</field>
+            <field name="institution_type">school</field>
+            <field name="description">Digital and E-Library resources, eBooks, audiobooks, and multimedia.</field>
+        </record>
+
+        <!-- Higher Ed & Academic Libraries -->
+        <record id="library_type_central" model="library.type">
+            <field name="name">Central University Library</field>
+            <field name="code">central</field>
+            <field name="sequence">4</field>
+            <field name="institution_type">university</field>
+            <field name="description">Main central university academic library.</field>
+        </record>
+
+        <record id="library_type_faculty" model="library.type">
+            <field name="name">Faculty Branch Library</field>
+            <field name="code">faculty</field>
+            <field name="sequence">5</field>
+            <field name="institution_type">university</field>
+            <field name="description">Branch libraries affiliated with specific faculties.</field>
+        </record>
+
+        <record id="library_type_departmental" model="library.type">
+            <field name="name">Departmental Unit</field>
+            <field name="code">departmental</field>
+            <field name="sequence">6</field>
+            <field name="institution_type">university</field>
+            <field name="description">Department-level specialized lending units.</field>
+        </record>
+
+        <record id="library_type_research" model="library.type">
+            <field name="name">Research Archives &amp; Special Collections</field>
+            <field name="code">research</field>
+            <field name="sequence">7</field>
+            <field name="institution_type">university</field>
+            <field name="description">Research materials, theses, manuscripts, and special archives.</field>
+        </record>
+
+        <!-- Public & Reference Libraries -->
+        <record id="library_type_general_public" model="library.type">
+            <field name="name">General Public Lending</field>
+            <field name="code">general_public</field>
+            <field name="sequence">8</field>
+            <field name="institution_type">public</field>
+            <field name="description">General public circulation and reading collection.</field>
+        </record>
+
+        <record id="library_type_national_archive" model="library.type">
+            <field name="name">National Archives &amp; Reference</field>
+            <field name="code">national_archive</field>
+            <field name="sequence">9</field>
+            <field name="institution_type">all</field>
+            <field name="description">National legal deposit and historical reference archives.</field>
+        </record>
+    </data>
+</odoo>

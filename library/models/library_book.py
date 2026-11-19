@@ -79,6 +79,29 @@ class LibraryBook(models.Model):
         ondelete='restrict',
         default=lambda self: self._default_material_type_id()
     )
+    library_type_id = fields.Many2one(
+        'library.type',
+        string='Library',
+        tracking=True,
+        index=True,
+        ondelete='restrict',
+        default=lambda self: self._default_library_type_id()
+    )
+
+    @api.model
+    def _default_library_type_id(self):
+        ctx_unit = self._context.get('default_library_unit') or self._context.get('library_unit')
+        col_type = self._context.get('default_collection_type') or 'physical'
+        if col_type == 'electronic' or ctx_unit == 'elibrary':
+            rec = self.env['library.type'].search([('code', '=', 'elibrary')], limit=1)
+            if rec:
+                return rec.id
+        if ctx_unit:
+            rec = self.env['library.type'].search([('code', '=', ctx_unit)], limit=1)
+            if rec:
+                return rec.id
+        rec = self.env['library.type'].search([('code', '=', 'junior')], limit=1)
+        return rec.id if rec else False
 
     @api.model
     def _default_material_type_id(self):
@@ -148,6 +171,7 @@ class LibraryBook(models.Model):
     LIBRARY_UNIT_SELECTION = [
         ('junior', 'Junior Library'),
         ('senior', 'Senior Library'),
+        ('elibrary', 'E-Library'),
         ('central', 'Central University Library'),
         ('faculty', 'Faculty Branch Library'),
         ('departmental', 'Departmental Unit'),
@@ -267,6 +291,21 @@ class LibraryBook(models.Model):
                 name_key = (self.language_id.name or '').lower().strip()
                 self.language = name_key if name_key in [k for k, _ in self._fields['language'].selection] else 'other'
 
+    @api.onchange('library_type_id')
+    def _onchange_library_type_id(self):
+        if self.library_type_id:
+            if self.library_type_id.code and self.library_type_id.code in [k for k, _ in self.LIBRARY_UNIT_SELECTION]:
+                self.library_unit = self.library_type_id.code
+            elif self.library_type_id.code == 'elibrary':
+                self.library_unit = 'elibrary'
+
+    @api.onchange('library_unit')
+    def _onchange_library_unit(self):
+        if self.library_unit:
+            ltype = self.env['library.type'].search([('code', '=', self.library_unit)], limit=1)
+            if ltype:
+                self.library_type_id = ltype.id
+
     @api.onchange('collection_type')
     def _onchange_collection_type(self):
         if self.collection_type == 'physical':
@@ -277,8 +316,12 @@ class LibraryBook(models.Model):
                 self.item_type = 'text_book'
             self.physical_item_type = self.item_type
             self.electronic_item_type = False
-            if not self.library_unit:
+            if not self.library_unit or self.library_unit == 'elibrary':
                 self.library_unit = 'junior'
+            if not self.library_type_id or (self.library_type_id.code == 'elibrary'):
+                j_rec = self.env['library.type'].search([('code', '=', 'junior')], limit=1)
+                if j_rec:
+                    self.library_type_id = j_rec.id
         elif self.collection_type == 'electronic':
             if self.material_type_id and self.material_type_id.collection_type == 'physical':
                 default_mat = self.env['library.material.type'].search([('code', '=', 'ebook')], limit=1)
@@ -287,19 +330,38 @@ class LibraryBook(models.Model):
                 self.item_type = 'ebook'
             self.electronic_item_type = self.item_type
             self.physical_item_type = False
-            self.library_unit = False
+            self.library_unit = 'elibrary'
+            e_rec = self.env['library.type'].search([('code', '=', 'elibrary')], limit=1)
+            if e_rec:
+                self.library_type_id = e_rec.id
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get('collection_type') == 'electronic':
-                vals['library_unit'] = False
-            elif vals.get('collection_type') == 'physical' and not vals.get('library_unit'):
-                vals['library_unit'] = 'junior'
             if vals.get('category_id') and not vals.get('shelf_number'):
                 cat = self.env['library.category'].browse(vals['category_id'])
                 if cat and cat.shelf_number:
                     vals['shelf_number'] = cat.shelf_number
+
+            # Sync library_type_id and library_unit
+            if vals.get('library_type_id') and not vals.get('library_unit'):
+                ltype = self.env['library.type'].browse(vals['library_type_id'])
+                if ltype.code and ltype.code in [k for k, _ in self.LIBRARY_UNIT_SELECTION]:
+                    vals['library_unit'] = ltype.code
+                elif ltype.code == 'elibrary':
+                    vals['library_unit'] = 'elibrary'
+                else:
+                    vals['library_unit'] = 'junior' if vals.get('collection_type') == 'physical' else 'elibrary'
+            elif vals.get('library_unit') and not vals.get('library_type_id'):
+                ltype = self.env['library.type'].search([('code', '=', vals['library_unit'])], limit=1)
+                if ltype:
+                    vals['library_type_id'] = ltype.id
+            elif not vals.get('library_type_id') and not vals.get('library_unit'):
+                default_code = 'elibrary' if vals.get('collection_type') == 'electronic' else 'junior'
+                vals['library_unit'] = default_code
+                ltype = self.env['library.type'].search([('code', '=', default_code)], limit=1)
+                if ltype:
+                    vals['library_type_id'] = ltype.id
 
             # Sync material_type_id and item_type
             if vals.get('material_type_id') and not vals.get('item_type'):
@@ -329,12 +391,21 @@ class LibraryBook(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if vals.get('collection_type') == 'electronic':
-            vals['library_unit'] = False
         if vals.get('category_id') and 'shelf_number' not in vals:
             cat = self.env['library.category'].browse(vals['category_id'])
             if cat and cat.shelf_number:
                 vals['shelf_number'] = cat.shelf_number
+
+        if vals.get('library_type_id'):
+            ltype = self.env['library.type'].browse(vals['library_type_id'])
+            if ltype.code and ltype.code in [k for k, _ in self.LIBRARY_UNIT_SELECTION]:
+                vals['library_unit'] = ltype.code
+            elif ltype.code == 'elibrary':
+                vals['library_unit'] = 'elibrary'
+        elif vals.get('library_unit') and 'library_type_id' not in vals:
+            ltype = self.env['library.type'].search([('code', '=', vals['library_unit'])], limit=1)
+            if ltype:
+                vals['library_type_id'] = ltype.id
 
         if vals.get('material_type_id'):
             mtype = self.env['library.material.type'].browse(vals['material_type_id'])
@@ -363,8 +434,8 @@ class LibraryBook(models.Model):
 
     @api.model
     def _backfill_material_types_and_languages(self):
-        """ Ensure all existing books have material_type_id and language_id populated """
-        books = self.search(['|', ('material_type_id', '=', False), ('language_id', '=', False)])
+        """ Ensure all existing books have material_type_id, language_id, and library_type_id populated """
+        books = self.search(['|', '|', ('material_type_id', '=', False), ('language_id', '=', False), ('library_type_id', '=', False)])
         for book in books:
             vals = {}
             if not book.material_type_id:
@@ -384,6 +455,18 @@ class LibraryBook(models.Model):
                     lang = self.env['library.language'].search(['|', ('code', '=', 'en'), ('name', 'ilike', 'English')], limit=1)
                 if lang:
                     vals['language_id'] = lang.id
+
+            if not book.library_type_id:
+                target_code = book.library_unit or ('elibrary' if book.collection_type == 'electronic' else 'junior')
+                ltype = self.env['library.type'].search([('code', '=', target_code)], limit=1)
+                if not ltype and book.collection_type == 'electronic':
+                    ltype = self.env['library.type'].search([('code', '=', 'elibrary')], limit=1)
+                if not ltype:
+                    ltype = self.env['library.type'].search([('code', '=', 'junior')], limit=1)
+                if ltype:
+                    vals['library_type_id'] = ltype.id
+                    if not book.library_unit and ltype.code in [k for k, _ in self.LIBRARY_UNIT_SELECTION]:
+                        vals['library_unit'] = ltype.code
 
             if vals:
                 book.write(vals)

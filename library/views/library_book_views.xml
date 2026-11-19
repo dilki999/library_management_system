@@ -113,7 +113,12 @@
                     <group>
                         <group string="Item Classification &amp; Details">
                             <field name="collection_type" class="fw-bold mb-2 text-primary" />
-                            <field name="library_unit" string="Library" class="fw-bold mb-2 text-primary" invisible="collection_type == 'electronic'" />
+                            <field name="library_type_id" 
+                                   string="Library" 
+                                   class="fw-bold mb-2 text-primary" 
+                                   options="{'no_create_edit': False, 'no_quick_create': False}" 
+                                   placeholder="Select or create library type..." />
+                            <field name="library_unit" invisible="1" />
                             <field name="allowed_department_ids" widget="many2many_tags" invisible="library_unit not in ['faculty', 'departmental']" placeholder="Restrict to specific faculties or departments..." />
                             <field name="material_type_id" 
                                    string="Material Type" 
