@@ -501,15 +501,6 @@
                                     </div>
                                     <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">All 6 Sections</span>
                                 </div>
-                                
-                                <div class="d-flex flex-wrap gap-1 mb-3">
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">1. Early Years</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">2. Lower Primary</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">3. Upper Primary</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">4. Middle School</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">5. Senior</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">6. Post Senior</span>
-                                </div>
 
                                 <div class="d-flex justify-content-between py-2 border-bottom border-light">
                                     <span class="fw-bold text-dark small" style="color: #334155 !important;">Books in Catalog:</span>
@@ -554,12 +545,6 @@
                                     </div>
                                     <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">Grades 6 - 13</span>
                                 </div>
-                                
-                                <div class="d-flex flex-wrap gap-1 mb-3">
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">4. Middle School</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">5. Senior</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.72rem;">6. Post Senior</span>
-                                </div>
 
                                 <div class="d-flex justify-content-between py-2 border-bottom border-light">
                                     <span class="fw-bold text-dark small" style="color: #334155 !important;">Books in Catalog:</span>
@@ -603,15 +588,6 @@
                                         <h5 class="fw-bold mb-0 text-dark">E-Library Digital</h5>
                                     </div>
                                     <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">All 6 Sections</span>
-                                </div>
-                                
-                                <div class="d-flex flex-wrap gap-1 mb-3">
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">1. Early Years</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">2. Lower Primary</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">3. Upper Primary</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">4. Middle School</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">5. Senior</span>
-                                    <span class="badge rounded-pill fw-semibold" style="background-color: #f0fdf4; color: #1e6042; border: 1px solid #1e6042; font-size: 0.70rem;">6. Post Senior</span>
                                 </div>
 
                                 <div class="d-flex justify-content-between py-2 border-bottom border-light">
