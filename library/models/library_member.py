@@ -309,15 +309,15 @@ class LibraryMember(models.Model):
             pub = self.env['library.school'].search([('institution_type', '=', 'public_library')], limit=1)
             return pub.id if pub else False
         else:
+            school = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+            if school:
+                return school.id
             default_school_id = self.env['ir.config_parameter'].sudo().get_param('library.default_school_id')
             if default_school_id and default_school_id.isdigit():
                 sch = self.env['library.school'].browse(int(default_school_id))
-                if sch.exists() and sch.institution_type in ('school', 'private_school'):
+                if sch.exists():
                     return sch.id
-            school = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school')), ('name', 'ilike', 'ILMA')], limit=1)
-            if not school:
-                school = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school'))], limit=1)
-            return school.id if school else False
+            return False
 
     school_id = fields.Many2one(
         'library.school',

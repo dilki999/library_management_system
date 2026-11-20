@@ -769,15 +769,9 @@ class ResConfigSettings(models.TransientModel):
                     res['library_default_university_id'] = fallback.id
 
         if 'library_default_school_id' in fields_list and not res.get('library_default_school_id'):
-            sch_param = self.env['ir.config_parameter'].sudo().get_param('library.default_school_id')
-            if sch_param and sch_param.isdigit():
-                sch = self.env['library.school'].browse(int(sch_param))
-                if sch.exists():
-                    res['library_default_school_id'] = sch.id
-            if not res.get('library_default_school_id'):
-                fallback_sch = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school'))], limit=1)
-                if fallback_sch:
-                    res['library_default_school_id'] = fallback_sch.id
+            ilma_sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+            if ilma_sch:
+                res['library_default_school_id'] = ilma_sch.id
 
         return res
 
@@ -787,17 +781,8 @@ class ResConfigSettings(models.TransientModel):
         get_param = self.env['ir.config_parameter'].sudo().get_param
 
         # Default School
-        sch_param = get_param('library.default_school_id', default=False)
-        if sch_param and sch_param.isdigit():
-            sch_id = int(sch_param)
-            if self.env['library.school'].browse(sch_id).exists():
-                res['library_default_school_id'] = sch_id
-            else:
-                fallback_sch = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school'))], limit=1)
-                res['library_default_school_id'] = fallback_sch.id if fallback_sch else False
-        else:
-            fallback_sch = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school'))], limit=1)
-            res['library_default_school_id'] = fallback_sch.id if fallback_sch else False
+        ilma_sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+        res['library_default_school_id'] = ilma_sch.id if ilma_sch else False
 
         # Default University
         uni_param = get_param('library.default_university_id', default=False)

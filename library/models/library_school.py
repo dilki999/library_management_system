@@ -39,3 +39,26 @@ class LibrarySchool(models.Model):
     def _compute_degree_program_count(self):
         for record in self:
             record.degree_program_count = len(record.degree_program_ids)
+
+    @api.model
+    def _ensure_only_ilma_school_active(self):
+        """ Ensure only ILMA International Girls' School is active and set as the library institution """
+        ilma = self.search([('name', 'ilike', 'ILMA')], limit=1)
+        if ilma:
+            vals = {'active': True}
+            if not ilma.image:
+                comp = self.env.company
+                if comp and comp.logo:
+                    vals['image'] = comp.logo
+            ilma.sudo().write(vals)
+
+            ICP = self.env['ir.config_parameter'].sudo()
+            ICP.set_param('library.default_school_id', str(ilma.id))
+            ICP.set_param('library.school_name', ilma.name)
+            ICP.set_param('library.institution_type', 'school')
+
+            # Deactivate all other schools so they never appear on dashboard or library views
+            others = self.search([('id', '!=', ilma.id)])
+            if others:
+                others.sudo().write({'active': False})
+

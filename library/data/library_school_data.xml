@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <odoo noupdate="0">
-    <!-- International & Private Schools -->
     <record id="school_ilma" model="library.school">
         <field name="name">ILMA International Girls' School</field>
         <field name="code">ILMA</field>
@@ -9,8 +8,8 @@
         <field name="address">No. 4/100, Thalakotuwa Gardens, Colombo 05</field>
         <field name="phone">+94 11 251 3770</field>
         <field name="email">info@ilma.edu.lk</field>
+        <field name="active">1</field>
     </record>
-
     <record id="school_sussex" model="library.school">
         <field name="name">Sussex College Network</field>
         <field name="code">SUS</field>
@@ -19,8 +18,8 @@
         <field name="address">Sussex College, Sri Lanka</field>
         <field name="phone">+94 11 437 7777</field>
         <field name="email">info@sussexcollege.net</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_polymath" model="library.school">
         <field name="name">Polymath College</field>
         <field name="code">POLY</field>
@@ -29,82 +28,80 @@
         <field name="address">No. 30, Nawala Road, Nugegoda</field>
         <field name="phone">+94 11 282 8222</field>
         <field name="email">admissions@polymath.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_stc" model="library.school">
         <field name="name">S. Thomas' College</field>
         <field name="code">STC</field>
         <field name="institution_type">private_school</field>
         <field name="principal_name">The Warden</field>
         <field name="address">Mount Lavinia</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_gateway" model="library.school">
         <field name="name">Gateway College</field>
         <field name="code">GC</field>
         <field name="institution_type">private_school</field>
         <field name="principal_name">Head of School</field>
         <field name="address">Rajagiriya, Colombo</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_lyceum" model="library.school">
         <field name="name">Lyceum International School</field>
         <field name="code">LIS</field>
         <field name="institution_type">private_school</field>
         <field name="principal_name">Principal</field>
         <field name="address">Nugegoda, Sri Lanka</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_leeds" model="library.school">
         <field name="name">Leeds International School</field>
         <field name="code">LEEDS</field>
         <field name="institution_type">private_school</field>
         <field name="principal_name">Principal</field>
         <field name="address">Panadura / Galle / Matara</field>
+        <field name="active">0</field>
     </record>
-
-    <!-- Government / Public Schools -->
     <record id="school_ananda" model="library.school">
         <field name="name">Ananda College Colombo</field>
         <field name="code">AC</field>
         <field name="institution_type">school</field>
         <field name="principal_name">Principal of Ananda College</field>
         <field name="address">Ananda Rajakaruna Mawatha, Colombo 10</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_visakha" model="library.school">
         <field name="name">Visakha Vidyalaya Colombo</field>
         <field name="code">VV</field>
         <field name="institution_type">school</field>
         <field name="principal_name">Principal of Visakha Vidyalaya</field>
         <field name="address">Vajira Road, Colombo 04</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_royal" model="library.school">
         <field name="name">Royal College</field>
         <field name="code">RC</field>
         <field name="institution_type">school</field>
         <field name="principal_name">Principal of Royal College</field>
         <field name="address">Rajakeeya Mawatha, Colombo 07</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_musaeus" model="library.school">
         <field name="name">Musaeus College</field>
         <field name="code">MC</field>
         <field name="institution_type">private_school</field>
         <field name="principal_name">Directress / Principal</field>
         <field name="address">Rosmead Place, Colombo 07</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_central" model="library.school">
         <field name="name">Central College</field>
         <field name="code">CC</field>
         <field name="institution_type">school</field>
         <field name="principal_name">College Principal</field>
         <field name="address">College Square</field>
+        <field name="active">0</field>
     </record>
-
-    <!-- Universities & Campuses -->
     <record id="school_uoc" model="library.school">
         <field name="name">University of Colombo</field>
         <field name="code">UOC</field>
@@ -113,8 +110,8 @@
         <field name="address">Cumaratunga Munidasa Mawatha, Colombo 03</field>
         <field name="phone">+94 11 258 1835</field>
         <field name="email">librarian@cmb.ac.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_uom" model="library.school">
         <field name="name">University of Moratuwa</field>
         <field name="code">UOM</field>
@@ -123,8 +120,8 @@
         <field name="address">Katubedda, Moratuwa</field>
         <field name="phone">+94 11 265 0301</field>
         <field name="email">library@uom.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_uop" model="library.school">
         <field name="name">University of Peradeniya</field>
         <field name="code">UOP</field>
@@ -133,8 +130,8 @@
         <field name="address">Peradeniya, Kandy</field>
         <field name="phone">+94 81 239 2400</field>
         <field name="email">librarian@pdn.ac.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_usj" model="library.school">
         <field name="name">University of Sri Jayewardenepura</field>
         <field name="code">USJ</field>
@@ -143,8 +140,8 @@
         <field name="address">Gangodawila, Nugegoda</field>
         <field name="phone">+94 11 280 2695</field>
         <field name="email">librarian@sjp.ac.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_sliit" model="library.school">
         <field name="name">SLIIT (Sri Lanka Institute of Information Technology)</field>
         <field name="code">SLIIT</field>
@@ -153,8 +150,8 @@
         <field name="address">New Kandy Road, Malabe</field>
         <field name="phone">+94 11 754 4801</field>
         <field name="email">library@sliit.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_nsbm" model="library.school">
         <field name="name">NSBM Green University</field>
         <field name="code">NSBM</field>
@@ -163,8 +160,8 @@
         <field name="address">Mahenwaththa, Pitipana, Homagama</field>
         <field name="phone">+94 11 544 5000</field>
         <field name="email">library@nsbm.ac.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_nibm" model="library.school">
         <field name="name">NIBM - The City University</field>
         <field name="code">NIBM</field>
@@ -173,8 +170,8 @@
         <field name="address">No. 120/5, Vidya Mawatha, Colombo 07</field>
         <field name="phone">+94 11 268 5805</field>
         <field name="email">library@nibm.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_cinec" model="library.school">
         <field name="name">CINEC Campus</field>
         <field name="code">CINEC</field>
@@ -183,8 +180,8 @@
         <field name="address">Millennium Drive, IT Park, Malabe</field>
         <field name="phone">+94 11 448 6400</field>
         <field name="email">library@cinec.edu</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_iit" model="library.school">
         <field name="name">Informatics Institute of Technology (IIT Campus)</field>
         <field name="code">IIT</field>
@@ -193,8 +190,8 @@
         <field name="address">No. 57, Ramakrishna Road, Colombo 06</field>
         <field name="phone">+94 11 236 0212</field>
         <field name="email">library@iit.ac.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_horizon" model="library.school">
         <field name="name">Horizon Campus</field>
         <field name="code">HORIZON</field>
@@ -203,9 +200,8 @@
         <field name="address">Knowledge City Malabe, Kaduwela Road, Malabe</field>
         <field name="phone">+94 11 434 1555</field>
         <field name="email">library@horizoncampus.edu.lk</field>
+        <field name="active">0</field>
     </record>
-
-    <!-- Public / National Libraries -->
     <record id="school_nat_lib" model="library.school">
         <field name="name">National Library &amp; Documentation Centre</field>
         <field name="code">NLDSB</field>
@@ -214,8 +210,8 @@
         <field name="address">Independence Avenue, Colombo 07</field>
         <field name="phone">+94 11 268 5201</field>
         <field name="email">info@natlib.lk</field>
+        <field name="active">0</field>
     </record>
-
     <record id="school_colombo_pub" model="library.school">
         <field name="name">Colombo Public Library</field>
         <field name="code">CPL</field>
@@ -224,5 +220,6 @@
         <field name="address">Sir Marcus Fernando Mawatha, Colombo 07</field>
         <field name="phone">+94 11 269 1916</field>
         <field name="email">colombopubliclibrary@gmail.com</field>
+        <field name="active">0</field>
     </record>
 </odoo>

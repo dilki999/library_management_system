@@ -264,11 +264,13 @@ class LibraryBorrow(models.Model):
         self.env.cr.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'library_school'")
         if not self.env.cr.fetchone():
             return False
+        school = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+        if school:
+            return school.id
         default_school_id = self.env['ir.config_parameter'].sudo().get_param('library.default_school_id')
         if default_school_id and default_school_id.isdigit():
             return int(default_school_id)
-        school = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
-        return school.id if school else False
+        return False
 
     borrow_school_id = fields.Many2one(
         'library.school',

@@ -22,38 +22,12 @@ class LibraryDashboard(models.TransientModel):
     institution_logo = fields.Image(string='Institution Logo', compute='_compute_institution_info')
 
     def _compute_institution_info(self):
-        itype = self.env['ir.config_parameter'].sudo().get_param('library.institution_type', 'school')
         for rec in self:
-            rec.institution_type = itype
-            if itype == 'university':
-                uni_id = self.env['ir.config_parameter'].sudo().get_param('library.default_university_id')
-                uni = False
-                if uni_id and uni_id.isdigit():
-                    uni = self.env['library.school'].browse(int(uni_id))
-                if not uni or not uni.exists():
-                    uni = self.env['library.school'].search([('institution_type', 'in', ('university', 'institute'))], limit=1)
-                rec.institution_name = uni.name if uni else 'University Library'
-                rec.institution_logo = uni.image if uni else False
-            elif itype == 'public':
-                pub_id = self.env['ir.config_parameter'].sudo().get_param('library.default_public_library_id')
-                pub = False
-                if pub_id and pub_id.isdigit():
-                    pub = self.env['library.school'].browse(int(pub_id))
-                if not pub or not pub.exists():
-                    pub = self.env['library.school'].search([('institution_type', '=', 'public_library')], limit=1)
-                rec.institution_name = pub.name if pub else 'Public National Library'
-                rec.institution_logo = pub.image if pub else False
-            else:
-                sch_id = self.env['ir.config_parameter'].sudo().get_param('library.default_school_id')
-                sch = False
-                if sch_id and sch_id.isdigit():
-                    sch = self.env['library.school'].browse(int(sch_id))
-                if not sch or not sch.exists():
-                    sch = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school')), ('name', 'ilike', 'ILMA')], limit=1)
-                if not sch:
-                    sch = self.env['library.school'].search([('institution_type', 'in', ('school', 'private_school'))], limit=1)
-                rec.institution_name = sch.name if sch else "ILMA International Girls' School"
-                rec.institution_logo = sch.image if sch else False
+            rec.institution_type = 'school'
+            sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+            comp = self.env.company
+            rec.institution_name = sch.name if sch else "ILMA International Girls' School"
+            rec.institution_logo = sch.image if (sch and sch.image) else (comp.logo if comp else False)
 
     # ==========================================
     # GLOBAL KPI STATS
@@ -617,8 +591,8 @@ class LibraryDashboard(models.TransientModel):
                 },
             }
         elif itype == 'school':
-            sch_id = self.env['ir.config_parameter'].sudo().get_param('library.default_school_id')
-            school_id = int(sch_id) if (sch_id and sch_id.isdigit()) else False
+            sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+            school_id = sch.id if sch else False
             domain = [('institution_type', '=', 'school'), ('member_category', '=', 'student')]
             if school_id:
                 domain.append(('school_id', '=', school_id))

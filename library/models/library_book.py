@@ -489,6 +489,7 @@ class LibraryBook(models.Model):
         try:
             self.sudo()._ensure_lkr_currency_and_zero_copies()
             self.sudo()._backfill_material_types_and_languages()
+            self.env['library.school'].sudo()._ensure_only_ilma_school_active()
         except Exception:
             pass
 

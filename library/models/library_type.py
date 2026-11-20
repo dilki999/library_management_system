@@ -33,3 +33,4 @@ class LibraryType(models.Model):
                 slug = re.sub(r'[^a-zA-Z0-9]+', '_', vals['name']).strip('_').lower()
                 vals['code'] = slug
         return super().create(vals_list)
+
