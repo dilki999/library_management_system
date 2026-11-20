@@ -479,7 +479,7 @@
                                         Card: <field name="member_number" />
                                     </span>
                                     <!-- For Teachers & Staff: NO class badge, show designation / subject instead -->
-                                    <t t-if="record.member_category.raw_value in ['teacher', 'staff']">
+                                    <t t-if="record.member_category.raw_value == 'teacher' or record.member_category.raw_value == 'staff' or record.member_category.raw_value == 'lecturer'">
                                         <span t-if="record.educator_designation.raw_value" class="badge shadow-sm" style="background-color: #1e6042 !important; color: #ffffff !important; font-size: 11px; padding: 3px 6px;">
                                             <field name="educator_designation" />
                                         </span>
@@ -497,7 +497,7 @@
                                 <t t-if="record.school_name.raw_value">
                                     <div class="text-muted small mb-1">
                                         <i class="fa fa-graduation-cap me-1" title="School" /> <field name="school_name" />
-                                        <t t-if="record.member_category.raw_value not in ['teacher', 'staff'] and record.grade.raw_value">
+                                        <t t-if="record.member_category.raw_value != 'teacher' and record.member_category.raw_value != 'staff' and record.member_category.raw_value != 'lecturer' and record.grade.raw_value">
                                             (<field name="grade" />)
                                         </t>
                                     </div>
