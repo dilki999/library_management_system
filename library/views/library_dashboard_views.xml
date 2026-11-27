@@ -11,6 +11,7 @@
                 <sheet class="p-4" style="max-width: 100% !important; background-color: #fafbfa;">
                     <field name="currency_id" invisible="1" />
                     <field name="institution_type" invisible="1" />
+                    <field name="total_digital_resources" invisible="1" />
                     
                     <!-- ===================================================== -->
                     <!-- 1. TOP HEADER (Dynamic School vs University Header)    -->
@@ -78,7 +79,7 @@
                     <!-- ===================================================== -->
                     <div class="row g-3 mb-4">
                         <!-- Card 1: Total Titles -->
-                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                        <div class="col-12 col-md-6 col-xl-3" style="min-width: 200px;">
                             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 text-white" style="background-color: #1e6042;" invisible="institution_type == 'university'">
                                 <div class="mb-2 opacity-75">
                                     <i class="fa fa-book fs-4" title="Titles" />
@@ -110,7 +111,7 @@
                         </div>
 
                         <!-- Card 2: Active Loans -->
-                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                        <div class="col-12 col-md-6 col-xl-3" style="min-width: 200px;">
                             <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <div style="color: #1e6042;">
@@ -147,7 +148,7 @@
                         </div>
 
                         <!-- Card 3: Overdue Loans -->
-                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                        <div class="col-12 col-md-6 col-xl-3" style="min-width: 200px;">
                             <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <div style="color: #dc2626;">
@@ -182,7 +183,7 @@
                         </div>
 
                         <!-- Card 4: Outstanding Fines -->
-                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
+                        <div class="col-12 col-md-6 col-xl-3" style="min-width: 200px;">
                             <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <div style="color: #1e6042;">
@@ -200,24 +201,6 @@
                                 </div>
                                 <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important;">
                                     Outstanding unpaid fines
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card 5: E-Library Digital Resources -->
-                        <div class="col-12 col-md-4 col-xl" style="min-width: 200px;">
-                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white" style="border: 1.5px solid #dce8df;">
-                                <div class="mb-2" style="color: #1e6042;">
-                                    <i class="fa fa-laptop fs-4" title="E-Library" />
-                                </div>
-                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
-                                    E-LIBRARY &amp; PAPERS
-                                </div>
-                                <div class="fs-1 fw-bold my-1 text-dark" style="font-size: 2.1rem !important;">
-                                    <field name="total_digital_resources" readonly="1" class="fw-bold" />
-                                </div>
-                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important;">
-                                    E-books, journals &amp; media
                                 </div>
                             </div>
                         </div>

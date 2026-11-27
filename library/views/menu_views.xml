@@ -152,7 +152,7 @@
               sequence="5" />
 
     <menuitem id="menu_teachers_staff_issued_books"
-              name="Issued Books &amp; Loans"
+              name="Issued Books"
               parent="menu_teachers_staff_root"
               action="action_library_borrow_teachers"
               groups="group_library_user,group_library_manager"
