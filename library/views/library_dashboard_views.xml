@@ -102,10 +102,10 @@
                                     TOTAL TITLES
                                 </div>
                                 <div class="fs-1 fw-bold my-1 text-white" style="font-size: 2.1rem !important;">
-                                    <field name="total_physical_titles" readonly="1" class="fw-bold" />
+                                    <field name="total_all_titles" readonly="1" class="fw-bold" />
                                 </div>
                                 <div class="small opacity-90 mt-auto pt-1 fw-semibold">
-                                    <field name="total_physical_copies" readonly="1" class="fw-bold" /> Total copies on catalog
+                                    <field name="total_all_copies" readonly="1" class="fw-bold" /> Total copies on catalog
                                 </div>
                             </div>
                             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 text-white" style="background-color: #1d4ed8;" invisible="institution_type != 'university'">

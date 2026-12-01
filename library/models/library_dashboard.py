@@ -71,6 +71,8 @@ class LibraryDashboard(models.TransientModel):
     # ==========================================
     # GLOBAL KPI STATS
     # ==========================================
+    total_all_titles = fields.Integer(string='Total Titles (All Libraries)', compute='_compute_dashboard_metrics')
+    total_all_copies = fields.Integer(string='Total Copies (All Libraries)', compute='_compute_dashboard_metrics')
     total_physical_titles = fields.Integer(string='Physical Book Titles', compute='_compute_dashboard_metrics')
     total_physical_copies = fields.Integer(string='Total Book Copies', compute='_compute_dashboard_metrics')
     available_physical_copies = fields.Integer(string='Available on Shelves', compute='_compute_dashboard_metrics')
@@ -240,6 +242,10 @@ class LibraryDashboard(models.TransientModel):
             all_books = Book.search([])
             dig_books = all_books.filtered(lambda b: b.collection_type == 'electronic' or _effective_unit(b) == 'elibrary')
             phys_books = all_books - dig_books
+
+            # All 3 Libraries Totals (Junior + Senior + E-Library)
+            rec.total_all_titles = len(all_books)
+            rec.total_all_copies = sum(max(0, int(b.total_qty or 0)) for b in all_books)
 
             # Physical Books
             rec.total_physical_titles = len(phys_books)
