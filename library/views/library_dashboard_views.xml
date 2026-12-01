@@ -44,7 +44,7 @@
                                     </button>
                                 </div>
                                 <p class="mb-0 fs-6 fw-semibold" style="color: #111827 !important;">
-                                    Library collection, circulation, active loans, and all 6 school sections
+                                    Library collection, circulation, active books and materials, and all 6 school sections
                                 </p>
                             </div>
                         </div>
@@ -124,19 +124,19 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Active Loans -->
+                        <!-- Card 2: Active Books and Materials -->
                         <div class="col-12 col-sm-6 col-lg-4 col-xl" style="min-width: 180px;">
                             <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <div style="color: #1e6042;">
-                                        <i class="fa fa-exchange fs-4" title="Active Loans" />
+                                        <i class="fa fa-exchange fs-4" title="Active Books and Materials" />
                                     </div>
-                                    <button name="action_view_all_loans" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="View Active Loans">
+                                    <button name="action_view_all_loans" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="View Active Books and Materials">
                                         View <i class="fa fa-arrow-right small ms-1" />
                                     </button>
                                 </div>
                                 <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
-                                    ACTIVE LOANS
+                                    ACTIVE BOOKS AND MATERIALS
                                 </div>
                                 <div class="d-flex align-items-baseline gap-2 my-1">
                                     <div class="fs-1 fw-bold text-dark" style="font-size: 2.1rem !important; line-height: 1;">
@@ -156,7 +156,7 @@
                                     <span class="badge rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 0.7rem;">E-Lib: <field name="elibrary_active_access" readonly="1"/></span>
                                 </div>
                                 <div class="small fw-semibold mt-auto pt-1" style="color: #000000 !important; font-size: 0.75rem;">
-                                    Total active loans across all members
+                                    Total active books and materials across all members
                                 </div>
                             </div>
                         </div>
