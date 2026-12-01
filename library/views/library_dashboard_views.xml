@@ -525,7 +525,9 @@
                                             <p class="small mb-0" style="color: #000000 !important; font-weight: 600;">Campus library branches (Junior Library &amp; Senior Library)</p>
                                         </div>
                                     </div>
-                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">2 Physical Units</span>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #f0fdf4; color: #1e6042; border: 1.5px solid #1e6042;">
+                                        <field name="total_physical_titles" readonly="1" class="fw-bold" /> Titles (<field name="total_physical_copies" readonly="1" class="fw-bold" /> Copies)
+                                    </span>
                                 </div>
 
                                 <!-- Sub-Cards Row: Junior & Senior Libraries -->
@@ -638,7 +640,14 @@
                                             <p class="small mb-0" style="color: #000000 !important; font-weight: 600;">Online digital repository</p>
                                         </div>
                                     </div>
-                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1.5px solid #7e22ce;">All 6 Sections</span>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1.5px solid #7e22ce;">
+                                        <field name="total_digital_resources" readonly="1" class="fw-bold" /> Materials
+                                    </span>
+                                </div>
+
+                                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Total Digital Materials:</span>
+                                    <span class="small" style="color: #7e22ce !important; font-weight: 800;"><field name="total_digital_resources" readonly="1" class="fw-bold" /> Materials</span>
                                 </div>
 
                                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">

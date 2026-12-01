@@ -209,31 +209,66 @@ class LibraryDashboard(models.TransientModel):
         except Exception:
             pass
 
+        # Ensure legacy zero-stock books with no borrow history default to 1 copy
+        try:
+            zero_books = Book.search([('total_qty', '<=', 0)])
+            for zb in zero_books:
+                if not zb.borrow_ids:
+                    zb.sudo().write({'total_qty': 1})
+                    zb.sudo()._compute_quantities()
+                    zb.sudo()._compute_state()
+        except Exception:
+            pass
+
+        def _effective_unit(b):
+            return (b.library_type_id.code if b.library_type_id and b.library_type_id.code else b.library_unit) or 'junior'
+
+        def _item_code(b):
+            return (b.material_type_id.code if b.material_type_id and b.material_type_id.code else b.item_type) or 'ebook'
+
+        ebooks_codes = {'ebook', 'text_book', 'book', 'reference_book', 'novel', 'fiction'}
+        audiobooks_codes = {'audiobook', 'audio_book', 'audio', 'video', 'educational_video', 'cd', 'dvd'}
+        journals_codes = {'ejournal', 'emagazine', 'enewspaper', 'journal', 'magazine', 'newspaper', 'gazette'}
+        maps_codes = {
+            'digital_map', 'digital_past_paper', 'past_paper', 'past_paper_marking',
+            'online_database', 'digital_teacher_guide', 'digital_marking_scheme',
+            'digital_lesson_plan', 'teacher_guide', 'marking_scheme', 'lesson_plan',
+            'research_paper', 'interactive',
+        }
+
         for rec in self:
+            all_books = Book.search([])
+            dig_books = all_books.filtered(lambda b: b.collection_type == 'electronic' or _effective_unit(b) == 'elibrary')
+            phys_books = all_books - dig_books
+
             # Physical Books
-            phys_books = Book.search([('collection_type', '=', 'physical')])
             rec.total_physical_titles = len(phys_books)
             rec.total_physical_copies = sum(phys_books.mapped('total_qty'))
             rec.available_physical_copies = sum(phys_books.mapped('available_qty'))
             rec.borrowed_physical_copies = max(0, rec.total_physical_copies - rec.available_physical_copies)
 
             # Junior Books
-            jr_books = phys_books.filtered(lambda b: b.library_unit in ['junior', 'both_school'])
+            jr_books = phys_books.filtered(lambda b: _effective_unit(b) in ['junior', 'both_school'])
             rec.junior_titles_count = len(jr_books)
             rec.junior_copies_count = sum(jr_books.mapped('total_qty'))
 
             # Senior Books
-            sr_books = phys_books.filtered(lambda b: b.library_unit in ['senior', 'both_school'])
+            sr_books = phys_books.filtered(lambda b: _effective_unit(b) in ['senior', 'both_school'])
             rec.senior_titles_count = len(sr_books)
             rec.senior_copies_count = sum(sr_books.mapped('total_qty'))
 
             # Digital Materials
-            dig_books = Book.search([('collection_type', '=', 'electronic')])
             rec.total_digital_resources = len(dig_books)
-            rec.ebooks_count = len(dig_books.filtered(lambda b: b.item_type in ['ebook', 'text_book']))
-            rec.audiobooks_count = len(dig_books.filtered(lambda b: b.item_type in ['audio_book', 'audio', 'video']))
-            rec.journals_count = len(dig_books.filtered(lambda b: b.item_type in ['ejournal', 'emagazine', 'enewspaper', 'journal']))
-            rec.maps_count = len(dig_books.filtered(lambda b: b.item_type in ['digital_map', 'past_paper', 'interactive']))
+            ebooks = dig_books.filtered(lambda b: _item_code(b) in ebooks_codes)
+            audiobooks = dig_books.filtered(lambda b: _item_code(b) in audiobooks_codes)
+            journals = dig_books.filtered(lambda b: _item_code(b) in journals_codes)
+            maps = dig_books.filtered(lambda b: _item_code(b) in maps_codes)
+            other_dig = dig_books - (ebooks | audiobooks | journals | maps)
+
+            rec.ebooks_count = len(ebooks) + len(other_dig)
+            rec.audiobooks_count = len(audiobooks)
+            rec.journals_count = len(journals)
+            rec.maps_count = len(maps)
 
             # Members
             all_members = Member.search([])
@@ -585,7 +620,7 @@ class LibraryDashboard(models.TransientModel):
         return self.env.ref('library.action_library_inventory_senior').read()[0]
 
     def action_view_elibrary(self):
-        return self.env.ref('library.action_library_inventory_electronic').read()[0]
+        return self.env.ref('library.action_library_inventory_elibrary').read()[0]
 
     def action_view_all_loans(self):
         return self.env.ref('library.action_library_borrow_active').read()[0]
