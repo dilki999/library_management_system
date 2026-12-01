@@ -165,7 +165,7 @@
                         </group>
                         <group string="Inventory &amp; Lending Status">
                             <field name="total_qty" string="Total Copies" />
-                            <field name="available_qty" string="Available in Stock" />
+                            <field name="available_qty" string="Available in Stock" readonly="1" />
                             <field name="issued_qty" string="Currently Issued" readonly="1" />
                             <field name="damaged_qty" string="Damaged Copies" readonly="1" invisible="damaged_qty == 0" />
                             <field name="lost_qty" string="Lost Copies" readonly="1" invisible="lost_qty == 0" />

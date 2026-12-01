@@ -335,6 +335,39 @@ class LibraryBook(models.Model):
             if e_rec:
                 self.library_type_id = e_rec.id
 
+    @api.model
+    def _find_existing_physical_book(self, isbn='', name='', unit='junior', exclude_id=False):
+        """Find an existing physical book by normalized ISBN or by title within the same library unit."""
+        clean_isbn = re.sub(r'[^0-9X]', '', str(isbn or '').upper())
+        if clean_isbn and len(clean_isbn) >= 8:
+            domain = [('collection_type', '=', 'physical'), ('isbn', '!=', False)]
+            if exclude_id:
+                domain.append(('id', '!=', exclude_id))
+            match = self.search(
+                domain + ['|', ('isbn', '=ilike', str(isbn).strip()), ('isbn', '=ilike', clean_isbn)],
+                limit=1,
+            )
+            if match:
+                return match
+            for book in self.search(domain):
+                if re.sub(r'[^0-9X]', '', str(book.isbn or '').upper()) == clean_isbn:
+                    return book
+
+        clean_name = (name or '').strip()
+        if clean_name and len(clean_name) >= 3:
+            domain = [
+                ('collection_type', '=', 'physical'),
+                ('name', '=ilike', clean_name),
+            ]
+            if unit:
+                domain.append(('library_unit', '=', unit))
+            if exclude_id:
+                domain.append(('id', '!=', exclude_id))
+            match = self.search(domain, limit=1)
+            if match:
+                return match
+        return False
+
     @api.model_create_multi
     def create(self, vals_list):
         records_to_create = []
@@ -399,24 +432,16 @@ class LibraryBook(models.Model):
 
             existing = False
             if col_type == 'physical':
-                if isbn and len(isbn) >= 8:
-                    clean_isbn = re.sub(r'[^0-9X]', '', isbn.upper())
-                    existing = self.search([
-                        ('collection_type', '=', 'physical'),
-                        '|', ('isbn', '=ilike', isbn), ('isbn', '=ilike', clean_isbn),
-                    ], limit=1)
-                elif name and len(name) >= 3:
-                    existing = self.search([
-                        ('collection_type', '=', 'physical'),
-                        ('name', '=ilike', name),
-                        ('library_unit', '=', unit),
-                    ], limit=1)
+                existing = self._find_existing_physical_book(isbn=isbn, name=name, unit=unit)
 
             if existing:
                 add_qty = int(vals.get('total_qty', 1) or 1)
                 if add_qty < 1:
                     add_qty = 1
-                existing.total_qty = (existing.total_qty or 0) + add_qty
+                base_qty = int(existing.total_qty or 0)
+                if base_qty <= 0 and not existing.borrow_ids:
+                    base_qty = 1
+                existing.total_qty = base_qty + add_qty
                 up_vals = {}
                 if vals.get('cover_image') and not existing.cover_image:
                     up_vals['cover_image'] = vals['cover_image']
@@ -425,10 +450,12 @@ class LibraryBook(models.Model):
                 if up_vals:
                     existing.write(up_vals)
                 existing._compute_quantities()
+                existing._compute_state()
                 merged_records |= existing
             else:
-                if 'total_qty' not in vals or not vals.get('total_qty'):
+                if 'total_qty' not in vals or int(vals.get('total_qty') or 0) <= 0:
                     vals['total_qty'] = 1
+                vals.pop('available_qty', None)
                 records_to_create.append(vals)
 
         created_records = super().create(records_to_create) if records_to_create else self.env['library.book']
@@ -654,12 +681,19 @@ class LibraryBook(models.Model):
         if self.isbn:
             clean_isbn = re.sub(r'[^0-9X]', '', str(self.isbn).upper())
             # Check if this book already exists in catalog
-            existing = self.env['library.book'].search([
-                ('id', '!=', self._origin.id if self._origin else False),
-                ('collection_type', '=', 'physical'),
-                '|', ('isbn', '=ilike', str(self.isbn).strip()), ('isbn', '=ilike', clean_isbn),
-            ], limit=1)
+            existing = self.env['library.book']._find_existing_physical_book(
+                isbn=self.isbn,
+                name=self.name,
+                unit=self.library_unit or 'junior',
+                exclude_id=self._origin.id if self._origin else False,
+            )
             if existing:
+                if not self.name:
+                    self.name = existing.name
+                if not self.cover_image and existing.cover_image:
+                    self.cover_image = existing.cover_image
+                if not self.author_ids and existing.author_ids:
+                    self.author_ids = existing.author_ids
                 return {
                     'warning': {
                         'title': _("Book Already Exists in Catalog!"),
@@ -901,10 +935,10 @@ class LibraryBook(models.Model):
     description = fields.Html(string='Description')
     
     total_qty = fields.Integer(string='Total Copies', default=1)
-    issued_qty = fields.Integer(string='Issued Copies', compute='_compute_quantities', inverse='_inverse_quantities', store=True, readonly=False)
+    issued_qty = fields.Integer(string='Issued Copies', compute='_compute_quantities', store=True)
     damaged_qty = fields.Integer(string='Damaged Copies', compute='_compute_quantities', store=True)
     lost_qty = fields.Integer(string='Lost Copies', compute='_compute_quantities', store=True)
-    available_qty = fields.Integer(string='Available in Stock', compute='_compute_quantities', inverse='_inverse_quantities', store=True, readonly=False)
+    available_qty = fields.Integer(string='Available in Stock', compute='_compute_quantities', store=True, default=1)
     on_hand_qty_display = fields.Char(string='Stock Status', compute='_compute_on_hand_display')
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.ref('base.LKR', raise_if_not_found=False) or self.env.company.currency_id)
     rental_fee = fields.Monetary(string='Rental Fee (Rs.)', currency_field='currency_id', default=0.0)
@@ -1030,13 +1064,13 @@ class LibraryBook(models.Model):
             record.lost_qty = int(lost_borrows)
             record.available_qty = max(0, int((record.total_qty or 0) - active_borrows - damaged_borrows - lost_borrows))
 
-    def _inverse_quantities(self):
+    @api.onchange('total_qty')
+    def _onchange_total_qty(self):
         for record in self:
-            avail = int(record.available_qty or 0)
-            issued = int(record.issued_qty or 0)
-            damaged = int(record.damaged_qty or 0)
-            lost = int(record.lost_qty or 0)
-            record.total_qty = max(0, avail + issued + damaged + lost)
+            if (record.total_qty or 0) < 0:
+                record.total_qty = 0
+            record._compute_quantities()
+            record._compute_state()
 
     @api.depends('available_qty', 'total_qty')
     def _compute_state(self):
@@ -1275,6 +1309,7 @@ class LibraryBook(models.Model):
                         pass
 
                 primary._compute_quantities()
+                primary._compute_state()
 
     @api.model
     def action_merge_all_duplicate_books(self):
