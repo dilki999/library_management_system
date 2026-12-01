@@ -59,12 +59,14 @@
                     <button name="action_reset_tier_auto" string="Auto Calculate Tier" type="object" class="btn-outline-primary" invisible="reader_tier_auto" groups="library.group_library_user,library.group_library_manager" />
                     <field name="state" widget="statusbar" statusbar_visible="draft,active,expired,blocked" />
                 </header>
-                <sheet>
+                <sheet class="p-3" style="max-width: 100% !important; background-color: #faf9fc;">
                     <field name="currency_id" invisible="1" />
                     <field name="is_librarian" invisible="1" />
                     <field name="can_borrow" invisible="1" />
                     <field name="is_educator" invisible="1" />
                     <field name="reader_tier_auto" invisible="1" />
+                    <field name="school_logo" invisible="1" />
+                    <field name="reader_tier" invisible="1" />
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_all_borrows" type="object" class="oe_stat_button" icon="fa-trophy">
                             <field name="books_read_count" widget="statinfo" string="Books Read" />
@@ -85,78 +87,84 @@
                             <field name="waived_fines_total" widget="statinfo" string="Waived Fines" />
                         </button>
                     </div>
-                    <field name="avatar_image" invisible="1" />
-                    <div class="float-start me-3">
-                        <div invisible="not school_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
-                            <field name="school_logo" widget="image" options="{'size': [90, 90]}" style="max-width: 90px; max-height: 90px; object-fit: contain;" readonly="1" />
-                        </div>
-                        <div invisible="school_logo" class="p-2 bg-light border rounded-3 text-muted d-flex flex-column align-items-center justify-content-center" style="width: 100px; height: 100px;">
-                            <i class="fa fa-university fa-2x text-primary mb-1" />
-                            <span class="small fw-semibold text-center" style="font-size: 10px;">School Logo</span>
+
+                    <!-- Top Profile Summary Banner Card -->
+                    <div class="card shadow-sm rounded-3 mb-4 border" style="background: linear-gradient(90deg, #ffffff 0%, #f5f3fa 100%); border-color: #d8d0e8 !important;">
+                        <div class="card-body p-3">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <!-- Left: Avatar + Editable Student Name + ID -->
+                                <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 280px;">
+                                    <div class="d-flex align-items-center justify-content-center rounded-circle shadow-sm flex-shrink-0" style="width: 64px; height: 64px; background-color: #ebe5f7; border: 2px solid #d4c8ed;">
+                                        <field name="avatar_image" widget="image" options="{'size': [60, 60]}" class="rounded-circle m-0 p-0" invisible="not avatar_image" style="width: 60px; height: 60px; object-fit: cover;" />
+                                        <i class="fa fa-graduation-cap fs-2" style="color: #543b7a;" invisible="avatar_image" title="Student Profile" />
+                                    </div>
+                                    <div class="flex-grow-1" style="max-width: 460px;">
+                                        <label for="name" string="Student Full Name" invisible="member_category != 'student'" class="small fw-bold text-uppercase mb-1 d-block" style="color: #543b7a; letter-spacing: 0.4px;" />
+                                        <label for="name" string="Member Full Name" invisible="member_category == 'student'" class="small fw-bold text-uppercase mb-1 d-block" style="color: #543b7a; letter-spacing: 0.4px;" />
+                                        <field name="name" placeholder="Enter Student Full Name..." class="form-control fw-bold fs-4 text-dark bg-white border rounded-2 px-3 py-1 mb-1" style="border-color: #cbd5e1 !important;" />
+                                        <div class="d-flex align-items-center gap-3 flex-wrap text-muted small mt-1">
+                                            <span invisible="not student_id_number or member_category != 'student'" class="fw-semibold text-dark">
+                                                <i class="fa fa-id-card-o me-1" style="color: #543b7a;" title="Student ID" /> Student ID: <field name="student_id_number" readonly="1" class="d-inline fw-bold" />
+                                            </span>
+                                            <span invisible="not student_id_number or member_category == 'student'" class="fw-semibold text-dark">
+                                                <i class="fa fa-id-card-o me-1" style="color: #543b7a;" title="Teacher ID" /> Teacher ID: <field name="student_id_number" readonly="1" class="d-inline fw-bold" />
+                                            </span>
+                                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'gold'">
+                                                <i class="fa fa-trophy text-warning me-1" title="Gold Reader"/> Gold Champion Reader
+                                            </span>
+                                            <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'silver'">
+                                                <i class="fa fa-medal text-secondary me-1" title="Silver Reader"/> Silver Reader
+                                            </span>
+                                            <span class="badge bg-danger-subtle text-dark border border-danger-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'bronze'">
+                                                <i class="fa fa-award text-danger me-1" title="Bronze Reader"/> Bronze Reader
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right: Summary Status & Dates KPI Strip -->
+                                <div class="d-flex flex-wrap align-items-stretch gap-3">
+                                    <div class="px-3 py-2 rounded-3 bg-white border d-flex flex-column justify-content-center" style="border-color: #e2e8f0 !important; min-width: 135px;">
+                                        <div class="small text-muted fw-semibold mb-1" style="font-size: 11px;">
+                                            <i class="fa fa-check-circle text-success me-1" title="Status" /> Membership Status
+                                        </div>
+                                        <div>
+                                            <field name="state" widget="badge" readonly="1"
+                                                   decoration-success="state == 'active'"
+                                                   decoration-danger="state in ['expired', 'blocked']"
+                                                   decoration-muted="state == 'draft'" />
+                                        </div>
+                                    </div>
+                                    <div class="px-3 py-2 rounded-3 bg-white border d-flex flex-column justify-content-center" style="border-color: #e2e8f0 !important; min-width: 145px;">
+                                        <div class="small text-muted fw-semibold mb-1" style="font-size: 11px;">
+                                            <i class="fa fa-calendar me-1" style="color: #543b7a;" title="Start Date" /> Membership Start Date
+                                        </div>
+                                        <div class="fw-bold text-dark">
+                                            <field name="joined_date" readonly="1" class="d-inline fw-bold" />
+                                        </div>
+                                    </div>
+                                    <div class="px-3 py-2 rounded-3 bg-white border d-flex flex-column justify-content-center" style="border-color: #e2e8f0 !important; min-width: 150px;">
+                                        <div class="small text-muted fw-semibold mb-1" style="font-size: 11px;">
+                                            <i class="fa fa-calendar me-1" style="color: #543b7a;" title="Expiry Date" /> Membership Expiry Date
+                                        </div>
+                                        <div class="fw-bold text-dark">
+                                            <field name="expiry_date" readonly="1" class="d-inline fw-bold" />
+                                        </div>
+                                    </div>
+                                    <div class="px-3 py-2 rounded-3 border d-flex flex-column justify-content-center" style="background-color: #ecfdf5; border-color: #bbf7d0 !important; min-width: 175px;">
+                                        <div class="small fw-semibold mb-1" style="font-size: 11px; color: #15803d;">
+                                            <i class="fa fa-clock-o me-1" title="Validity" /> Validity / Remaining Days
+                                        </div>
+                                        <div class="fw-bold" style="color: #166534;">
+                                            <field name="membership_validity" readonly="1" class="d-inline fw-bold" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="oe_title">
-                        <label for="name" string="Member Name" class="text-muted small text-uppercase fw-semibold mb-0 d-block" />
-                        <h1 class="mt-0 mb-2">
-                            <field name="name" placeholder="Student Full Name..." class="fw-bold text-dark" />
-                        </h1>
-                        <!-- Clean, Modern Institutional Subtitle -->
-                        <div class="d-flex align-items-center gap-3 flex-wrap text-muted small">
-                            <!-- Student ID / Teacher ID -->
-                            <span invisible="not student_id_number or member_category != 'student'" class="fw-bold text-dark">
-                                <i class="fa fa-id-badge text-primary me-1" title="Student ID"/> Student ID: <field name="student_id_number" readonly="1" class="d-inline" />
-                            </span>
-                            <span invisible="not student_id_number or member_category == 'student'" class="fw-bold text-dark">
-                                <i class="fa fa-id-badge text-primary me-1" title="Teacher ID"/> Teacher ID: <field name="student_id_number" readonly="1" class="d-inline" />
-                            </span>
-                            <span invisible="not member_number" class="text-secondary">
-                                <i class="fa fa-credit-card text-muted me-1" title="Card Number"/> <field name="member_number" readonly="1" class="d-inline" />
-                            </span>
 
-                            <!-- School Name -->
-                            <span invisible="1" class="text-dark fw-bold">
-                                <i class="fa fa-university text-primary me-1" title="School"/> <field name="school_id" readonly="1" class="d-inline" />
-                            </span>
-
-                            <!-- Student Specific Details in Subtitle -->
-                            <span invisible="member_category != 'student' or not department_id" class="text-secondary">
-                                <i class="fa fa-sitemap text-info me-1" title="Section"/> <field name="department_id" readonly="1" class="d-inline" />
-                            </span>
-                            <span invisible="member_category != 'student' or not student_class" class="text-success fw-bold">
-                                <i class="fa fa-graduation-cap text-success me-1" title="Class"/> <field name="student_class" readonly="1" class="d-inline" />
-                            </span>
-
-                            <!-- Teacher Specific Details in Subtitle -->
-                            <span invisible="member_category == 'student' or not educator_designation" class="text-info fw-bold">
-                                <i class="fa fa-briefcase text-info me-1" title="Designation"/> <field name="educator_designation" readonly="1" class="d-inline" />
-                            </span>
-                            <span invisible="member_category == 'student' or not teaching_subject" class="text-secondary">
-                                <i class="fa fa-book text-success me-1" title="Teaching Subject"/> <field name="teaching_subject" readonly="1" class="d-inline" />
-                            </span>
-
-                            <!-- Status & Validity Pill -->
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" invisible="state != 'active'">
-                                <i class="fa fa-check-circle me-1" title="Active"/> <field name="membership_validity" readonly="1" class="d-inline" />
-                            </span>
-                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1" invisible="state != 'expired'">
-                                <i class="fa fa-exclamation-circle me-1" title="Expired"/> <field name="membership_validity" readonly="1" class="d-inline" />
-                            </span>
-                            <span class="badge bg-danger text-white rounded-pill px-2 py-1" invisible="state != 'blocked'">
-                                <i class="fa fa-ban me-1" title="Blocked"/> Blocked
-                            </span>
-                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'gold'">
-                                <i class="fa fa-trophy text-warning me-1" title="Gold Reader"/> Gold Champion Reader
-                            </span>
-                            <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'silver'">
-                                <i class="fa fa-medal text-secondary me-1" title="Silver Reader"/> Silver Reader
-                            </span>
-                            <span class="badge bg-danger-subtle text-dark border border-danger-subtle rounded-pill px-2 py-1" invisible="reader_tier != 'bronze'">
-                                <i class="fa fa-award text-danger me-1" title="Bronze Reader"/> Bronze Reader
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 1. Blocked Alert Banner with Explicit Reason -->
+                    <!-- Critical Status Alert Banners (Shown only when applicable) -->
                     <div class="alert alert-danger mb-3 p-3 d-flex align-items-start rounded shadow-sm" role="alert" invisible="state != 'blocked'">
                         <i class="fa fa-ban fa-2x me-3 text-danger mt-1" title="Blocked Warning" />
                         <div class="w-100">
@@ -171,7 +179,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. Expired Alert Banner -->
                     <div class="alert alert-danger mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="state != 'expired'">
                         <i class="fa fa-exclamation-triangle fa-2x me-3 text-danger" title="Expired Warning" />
                         <div>
@@ -180,7 +187,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. Unpaid Fines Alert Banner (when active but has unpaid fines) -->
                     <div class="alert alert-warning mb-3 p-3 d-flex align-items-start rounded shadow-sm" role="alert" invisible="state == 'blocked' or unpaid_fines_total == 0">
                         <i class="fa fa-money fa-2x me-3 text-warning mt-1" title="Unpaid Fines Warning" />
                         <div>
@@ -189,112 +195,132 @@
                         </div>
                     </div>
 
-                    <!-- 4. Educator Notice Banner -->
-                    <div class="alert alert-info mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="not is_educator">
-                        <i class="fa fa-graduation-cap fa-2x me-3 text-info" title="Educator Profile" />
-                        <div>
-                            <strong class="fs-6 text-dark">Educator Profile: <field name="member_category" readonly="1" class="d-inline" /></strong><br/>
-                            Registered Academic Educator authorized to borrow exclusive teaching resources (Teacher Guides, Marking Schemes, and Lesson Plans). Educator Borrowing Limit: <strong><field name="max_borrow_limit" readonly="1" class="d-inline fw-bold" /> books</strong>.
+                    <!-- Two-Column Styled Section Cards -->
+                    <div class="row g-4 mb-4">
+                        <!-- Left Card: Student / Member & Academic Details -->
+                        <div class="col-12 col-lg-6">
+                            <div class="card shadow-sm rounded-3 border h-100 overflow-hidden" style="border-color: #d8d0e8 !important;">
+                                <div class="px-3 py-2 text-white fw-bold d-flex align-items-center gap-2" style="background-color: #543b7a;">
+                                    <i class="fa fa-graduation-cap" title="Academic Details" />
+                                    <span invisible="member_category != 'student'">Student &amp; Academic Details</span>
+                                    <span invisible="member_category == 'student'">Member &amp; Academic Details</span>
+                                </div>
+                                <div class="card-body p-3 bg-white">
+                                    <group class="mb-0">
+                                        <!-- Step 1: Select Member Category FIRST -->
+                                        <field name="member_category" string="Member Category" widget="selection" class="fw-bold text-primary" />
+
+                                        <!-- Hidden institution context fields -->
+                                        <field name="school_id" invisible="1" />
+                                        <field name="school_name" invisible="1" />
+                                        <field name="institution_type" invisible="1" />
+
+                                        <!-- Step 2A: STUDENT SPECIFIC FIELDS -->
+                                        <field name="library_tier"
+                                               widget="radio"
+                                               options="{'horizontal': True}"
+                                               string="Library Level"
+                                               invisible="member_category != 'student'"
+                                               required="member_category == 'student'" />
+
+                                        <field name="department_id"
+                                               string="School Section"
+                                               widget="selection"
+                                               domain="[('institution_type', '=', 'school'), ('library_unit', '=?', library_tier)]"
+                                               placeholder="Select Section (e.g. Lower Primary, Upper Primary, Middle School)..."
+                                               invisible="member_category != 'student'"
+                                               required="member_category == 'student'"
+                                               options="{'no_create': True, 'no_open': True}" />
+
+                                        <field name="grade_id"
+                                               string="Grade Level"
+                                               widget="selection"
+                                               domain="[('section_id', '=?', department_id)]"
+                                               placeholder="Select Grade..."
+                                               invisible="member_category != 'student'"
+                                               required="member_category == 'student'"
+                                               options="{'no_create': True, 'no_open': True}" />
+                                        <field name="grade" invisible="1" />
+
+                                        <field name="class_section"
+                                               string="Class Section"
+                                               placeholder="e.g. A, B, C, D..."
+                                               invisible="member_category != 'student'"
+                                               required="member_category == 'student'" />
+
+                                        <field name="student_class" string="Class Summary" readonly="1" invisible="member_category != 'student'" class="fw-bold text-primary" />
+                                        <field name="student_id_number" string="Student ID" placeholder="e.g. 10-A-001" invisible="member_category != 'student'" />
+
+                                        <!-- Step 2B: TEACHER & STAFF SPECIFIC FIELDS -->
+                                        <field name="educator_title" string="Honorific Title" invisible="member_category == 'student'" />
+                                        <field name="educator_designation" string="Designation" widget="selection" placeholder="Select Designation..." invisible="member_category == 'student'" />
+                                        <field name="teaching_subject" string="Teaching Subject" widget="selection" placeholder="Select Teaching Subject..." invisible="member_category == 'student'" />
+                                        <field name="student_id_number" string="Teacher ID" placeholder="e.g. TID-001" invisible="member_category == 'student'" />
+                                        <field name="staff_code_id" string="Staff Code" placeholder="Select or type code (e.g. EMP-1042)..." invisible="member_category == 'student'" options="{'no_create_edit': False, 'no_quick_create': False}" />
+                                        <field name="employee_code" invisible="1" />
+
+                                        <!-- Step 3: Contact & Card Information -->
+                                        <field name="member_number" string="Library Card Number" readonly="1" invisible="member_category != 'student'" />
+                                        <field name="email" string="Email Address" placeholder="e.g. member@example.com" />
+                                        <field name="phone" string="Contact Phone" placeholder="e.g. +94 77 123 4567" />
+                                        <field name="address" string="Residential Address" placeholder="Street Address, City..." />
+                                        <field name="block_reason" string="Block Reason" invisible="state != 'blocked'" />
+                                        <field name="partner_id" string="Accounting Partner" readonly="1" invisible="not partner_id" groups="account.group_account_user,library.group_library_manager" />
+                                        <field name="ilma_student_id" string="Linked Student Profile" readonly="1" invisible="not ilma_student_id" />
+                                        <field name="employee_id" string="Linked Staff Profile" readonly="1" invisible="not employee_id" />
+                                    </group>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Card: Membership & Library Details -->
+                        <div class="col-12 col-lg-6">
+                            <div class="card shadow-sm rounded-3 border h-100 overflow-hidden" style="border-color: #d8d0e8 !important;">
+                                <div class="px-3 py-2 text-white fw-bold d-flex align-items-center gap-2" style="background-color: #543b7a;">
+                                    <i class="fa fa-id-card-o" title="Membership Details" />
+                                    <span>Membership &amp; Library Details</span>
+                                </div>
+                                <div class="card-body p-3 bg-white d-flex flex-column gap-3">
+                                    <group class="mb-0">
+                                        <field name="state" widget="badge" string="Membership Status"
+                                               decoration-success="state == 'active'"
+                                               decoration-danger="state in ['expired', 'blocked']"
+                                               decoration-muted="state == 'draft'"
+                                               readonly="not is_librarian" />
+                                        <field name="joined_date" string="Membership Start Date" readonly="not is_librarian" />
+                                        <field name="expiry_date" string="Membership Expiry Date" readonly="not is_librarian" />
+                                    </group>
+
+                                    <!-- Validity & Remaining Days Highlight Box -->
+                                    <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background-color: #eef2ff; border: 1px solid #c7d2fe;">
+                                        <i class="fa fa-info-circle fs-4" style="color: #543b7a;" title="Validity" />
+                                        <div>
+                                            <div class="small fw-semibold text-secondary">Validity &amp; Remaining Days</div>
+                                            <div class="fw-bold fs-6" style="color: #312e81;">
+                                                <field name="membership_validity" readonly="1" class="d-inline fw-bold" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <group class="mb-0">
+                                        <field name="max_borrow_limit" string="Borrow Limit" readonly="member_category == 'student' or not is_librarian" help="Standard borrow limit is fixed at 3 books for all students, and 10 books for teachers." />
+                                        <field name="active" invisible="1" />
+                                    </group>
+
+                                    <!-- Borrowing Status / Policy Box -->
+                                    <div class="p-3 rounded-3 border mt-auto" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold text-dark"><i class="fa fa-shield me-1" style="color: #543b7a;" title="Policy" /> Borrowing Status / Policy</span>
+                                            <field name="borrow_eligibility_status" widget="badge"
+                                                   decoration-success="can_borrow"
+                                                   decoration-danger="not can_borrow" />
+                                        </div>
+                                        <field name="borrow_restriction_reasons" widget="html" readonly="1" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- 4.1 Student Notice Banner -->
-                    <div class="alert alert-primary mb-3 p-3 d-flex align-items-center rounded shadow-sm" role="alert" invisible="member_category != 'student'">
-                        <i class="fa fa-book fa-2x me-3 text-primary" title="Student Policy" />
-                        <div>
-                            <strong class="fs-6 text-dark">Student Library Policy: Standard Borrowing Limit</strong><br/>
-                            Every student is entitled to a uniform borrowing limit of <strong>3 books</strong> simultaneously. In School, <strong>E-Library</strong> access is exclusive to Senior students (Grades 6–13) and Teachers.
-                        </div>
-                    </div>
-
-                    <!-- 5. Borrowing Policy & Eligibility Status Card -->
-                    <div class="card mb-3 p-3 border shadow-sm bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold text-dark"><i class="fa fa-shield text-primary me-1" />Library Borrowing Status &amp; Policy:</span>
-                            <field name="borrow_eligibility_status" widget="badge" 
-                                    decoration-success="can_borrow" 
-                                    decoration-danger="not can_borrow" />
-                        </div>
-                        <field name="borrow_restriction_reasons" widget="html" readonly="1" />
-                    </div>
-
-                    <group>
-                        <group string="Member &amp; Academic Details">
-                            <!-- Step 1: Select Member Category FIRST -->
-                            <field name="member_category" string="Member Category" widget="selection" class="fw-bold fs-6 text-primary" />
-
-                            <!-- Step 2: Auto-set School Name & Institution Type from General Settings -->
-                            <field name="school_id" invisible="1" />
-                            <field name="school_name" invisible="1" />
-                            <field name="institution_type" invisible="1" />
-
-                            <!-- Step 3A: STUDENT SPECIFIC FIELDS (Hidden for Teachers/Staff) -->
-                            <field name="library_tier" 
-                                   widget="radio" 
-                                   options="{'horizontal': True}" 
-                                   string="Library Level" 
-                                   invisible="member_category != 'student'"
-                                   required="member_category == 'student'" />
-
-                            <field name="department_id" 
-                                   string="School Section" 
-                                   widget="selection"
-                                   domain="[('institution_type', '=', 'school'), ('library_unit', '=?', library_tier)]"
-                                   placeholder="Select Section (e.g. Lower Primary, Upper Primary, Middle School)..." 
-                                   invisible="member_category != 'student'" 
-                                   required="member_category == 'student'"
-                                   options="{'no_create': True, 'no_open': True}" />
-
-                            <field name="grade_id" 
-                                   string="Grade Level" 
-                                   widget="selection"
-                                   domain="[('section_id', '=?', department_id)]"
-                                   placeholder="Select Grade..." 
-                                   invisible="member_category != 'student'" 
-                                   required="member_category == 'student'" 
-                                   options="{'no_create': True, 'no_open': True}" />
-                            <field name="grade" invisible="1" />
-
-                            <field name="class_section" 
-                                   string="Class Section" 
-                                   placeholder="e.g. A, B, C, D..." 
-                                   invisible="member_category != 'student'" 
-                                   required="member_category == 'student'" />
-
-                            <field name="student_class" string="Class Summary" readonly="1" invisible="member_category != 'student'" class="fw-bold text-primary" />
-                            <field name="student_id_number" string="Student ID" placeholder="e.g. 10-A-001" invisible="member_category != 'student'" />
-
-                            <!-- Step 3B: TEACHER & STAFF SPECIFIC FIELDS (Hidden for Students) -->
-                            <field name="educator_title" string="Honorific Title" invisible="member_category == 'student'" />
-                            <field name="educator_designation" string="Designation" widget="selection" placeholder="Select Designation..." invisible="member_category == 'student'" />
-                            <field name="teaching_subject" string="Teaching Subject" widget="selection" placeholder="Select Teaching Subject..." invisible="member_category == 'student'" />
-                            <field name="student_id_number" string="Teacher ID" placeholder="e.g. TID-001" invisible="member_category == 'student'" />
-                            <field name="staff_code_id" string="Staff Code" placeholder="Select or type code (e.g. EMP-1042)..." invisible="member_category == 'student'" options="{'no_create_edit': False, 'no_quick_create': False}" />
-                            <field name="employee_code" invisible="1" />
-
-                            <!-- Step 4: General Contact & Card Information -->
-                            <field name="member_number" string="Library Card Number" readonly="1" invisible="member_category != 'student'" />
-                            <field name="email" string="Email Address" placeholder="e.g. member@example.com" />
-                            <field name="phone" string="Contact Phone" placeholder="e.g. +94 77 123 4567" />
-                            <field name="address" string="Residential Address" placeholder="Street Address, City..." />
-                            <field name="block_reason" string="Block Reason" invisible="state != 'blocked'" />
-                            <field name="partner_id" string="Accounting Partner" readonly="1" invisible="not partner_id" groups="account.group_account_user,library.group_library_manager" />
-                            <field name="ilma_student_id" string="Linked Student Profile" readonly="1" invisible="not ilma_student_id" />
-                            <field name="employee_id" string="Linked Staff Profile" readonly="1" invisible="not employee_id" />
-                        </group>
-                        <group string="Membership &amp; Validity">
-                            <field name="state" widget="badge" string="Membership Status"
-                                   decoration-success="state == 'active'"
-                                   decoration-danger="state in ['expired', 'blocked']"
-                                   decoration-muted="state == 'draft'"
-                                   readonly="not is_librarian" />
-                            <field name="joined_date" string="Membership Start Date" readonly="not is_librarian" />
-                            <field name="expiry_date" string="Membership Expiry Date" readonly="not is_librarian" />
-                            <field name="membership_validity" string="Validity &amp; Remaining Days" readonly="1" class="fw-bold text-primary" />
-                            <field name="max_borrow_limit" string="Borrow Limit" readonly="member_category == 'student' or not is_librarian" help="Standard borrow limit is fixed at 3 books for all students, and 10 books for teachers." />
-                            <field name="active" invisible="1" />
-                        </group>
-                    </group>
 
 
                     <notebook>
