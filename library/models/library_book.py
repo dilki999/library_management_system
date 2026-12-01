@@ -337,6 +337,9 @@ class LibraryBook(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        records_to_create = []
+        merged_records = self.env['library.book']
+
         for vals in vals_list:
             if vals.get('category_id') and not vals.get('shelf_number'):
                 cat = self.env['library.category'].browse(vals['category_id'])
@@ -388,7 +391,48 @@ class LibraryBook(models.Model):
                 if lang:
                     vals['language_id'] = lang.id
 
-        return super().create(vals_list)
+            # Check for existing duplicate book in physical collection to combine copies instead of creating duplicate card
+            col_type = vals.get('collection_type') or 'physical'
+            isbn = (vals.get('isbn') or '').strip()
+            name = (vals.get('name') or '').strip()
+            unit = vals.get('library_unit') or 'junior'
+
+            existing = False
+            if col_type == 'physical':
+                if isbn and len(isbn) >= 8:
+                    clean_isbn = re.sub(r'[^0-9X]', '', isbn.upper())
+                    existing = self.search([
+                        ('collection_type', '=', 'physical'),
+                        '|', ('isbn', '=ilike', isbn), ('isbn', '=ilike', clean_isbn),
+                    ], limit=1)
+                elif name and len(name) >= 3:
+                    existing = self.search([
+                        ('collection_type', '=', 'physical'),
+                        ('name', '=ilike', name),
+                        ('library_unit', '=', unit),
+                    ], limit=1)
+
+            if existing:
+                add_qty = int(vals.get('total_qty', 1) or 1)
+                if add_qty < 1:
+                    add_qty = 1
+                existing.total_qty = (existing.total_qty or 0) + add_qty
+                up_vals = {}
+                if vals.get('cover_image') and not existing.cover_image:
+                    up_vals['cover_image'] = vals['cover_image']
+                if vals.get('author_ids') and not existing.author_ids:
+                    up_vals['author_ids'] = vals['author_ids']
+                if up_vals:
+                    existing.write(up_vals)
+                existing._compute_quantities()
+                merged_records |= existing
+            else:
+                if 'total_qty' not in vals or not vals.get('total_qty'):
+                    vals['total_qty'] = 1
+                records_to_create.append(vals)
+
+        created_records = super().create(records_to_create) if records_to_create else self.env['library.book']
+        return merged_records | created_records
 
     def write(self, vals):
         if vals.get('category_id') and 'shelf_number' not in vals:
@@ -609,6 +653,19 @@ class LibraryBook(models.Model):
     def _onchange_isbn_auto_fetch(self):
         if self.isbn:
             clean_isbn = re.sub(r'[^0-9X]', '', str(self.isbn).upper())
+            # Check if this book already exists in catalog
+            existing = self.env['library.book'].search([
+                ('id', '!=', self._origin.id if self._origin else False),
+                ('collection_type', '=', 'physical'),
+                '|', ('isbn', '=ilike', str(self.isbn).strip()), ('isbn', '=ilike', clean_isbn),
+            ], limit=1)
+            if existing:
+                return {
+                    'warning': {
+                        'title': _("Book Already Exists in Catalog!"),
+                        'message': _("'%s' is already registered with %s total copies (%s in stock). Saving will add to the existing book's copies instead of creating a duplicate card.") % (existing.name, existing.total_qty, existing.available_qty),
+                    }
+                }
             if len(clean_isbn) in (10, 13) or str(self.isbn).strip().startswith(('978', '979')):
                 try:
                     self.action_fetch_metadata(is_onchange=True)
@@ -843,7 +900,7 @@ class LibraryBook(models.Model):
     cover_image = fields.Image(string='Cover Image', max_width=1024, max_height=1024)
     description = fields.Html(string='Description')
     
-    total_qty = fields.Integer(string='Total Copies', default=0)
+    total_qty = fields.Integer(string='Total Copies', default=1)
     issued_qty = fields.Integer(string='Issued Copies', compute='_compute_quantities', inverse='_inverse_quantities', store=True, readonly=False)
     damaged_qty = fields.Integer(string='Damaged Copies', compute='_compute_quantities', store=True)
     lost_qty = fields.Integer(string='Lost Copies', compute='_compute_quantities', store=True)
@@ -1167,5 +1224,70 @@ class LibraryBook(models.Model):
             else:
                 res['values'] = [v for v in res.get('values', []) if v.get('id') in ['junior', 'senior']]
         return res
+
+    @api.model
+    def _auto_merge_duplicate_books(self):
+        """Finds any duplicate physical books (same ISBN or title in same library unit)
+        and merges them into a single book card with combined copies."""
+        all_books = self.search([('collection_type', '=', 'physical')], order='id asc')
+        grouped = {}
+        for b in all_books:
+            clean_isbn = re.sub(r'[^0-9X]', '', str(b.isbn or '').upper())
+            if clean_isbn and len(clean_isbn) >= 8:
+                key = ('isbn', clean_isbn, b.library_unit or 'junior')
+            else:
+                key = ('name', (b.name or '').strip().lower(), b.library_unit or 'junior')
+            grouped.setdefault(key, []).append(b)
+
+        for key, book_list in grouped.items():
+            if len(book_list) > 1:
+                # Primary book: pick the one with cover image or earliest ID
+                primary = next((b for b in book_list if b.cover_image), book_list[0])
+                duplicates = [b for b in book_list if b.id != primary.id]
+
+                # Combined total copies:
+                # Each record represents copies entered. If any was 0, count as at least 1.
+                calc_total = sum(max(1, b.total_qty) for b in book_list)
+                primary.total_qty = max(calc_total, len(book_list))
+
+                for dup in duplicates:
+                    # Move any borrows from dup to primary
+                    borrows = self.env['library.borrow'].search([('book_id', '=', dup.id)])
+                    if borrows:
+                        borrows.write({'book_id': primary.id})
+                    # Re-link scan lines if model exists
+                    if 'library.barcode.scan.line' in self.env:
+                        try:
+                            lines = self.env['library.barcode.scan.line'].search([('book_id', '=', dup.id)])
+                            if lines:
+                                lines.write({'book_id': primary.id})
+                        except Exception:
+                            pass
+                    # If primary is missing authors or cover, borrow from dup
+                    if not primary.cover_image and dup.cover_image:
+                        primary.cover_image = dup.cover_image
+                    if not primary.author_ids and dup.author_ids:
+                        primary.author_ids = dup.author_ids
+
+                    try:
+                        dup.unlink()
+                    except Exception:
+                        pass
+
+                primary._compute_quantities()
+
+    @api.model
+    def action_merge_all_duplicate_books(self):
+        self._auto_merge_duplicate_books()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Book Copies Consolidated'),
+                'message': _('All duplicate book cards have been successfully merged into single catalog cards with combined copies.'),
+                'type': 'success',
+                'sticky': False,
+            }
+        }
 
 

@@ -203,6 +203,12 @@ class LibraryDashboard(models.TransientModel):
         except Exception:
             pass
 
+        # Trigger auto-merge for any duplicate books to combine copies
+        try:
+            Book._auto_merge_duplicate_books()
+        except Exception:
+            pass
+
         for rec in self:
             # Physical Books
             phys_books = Book.search([('collection_type', '=', 'physical')])
