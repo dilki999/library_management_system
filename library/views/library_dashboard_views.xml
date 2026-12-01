@@ -640,35 +640,28 @@
                                             <p class="small mb-0" style="color: #000000 !important; font-weight: 600;">Online digital repository</p>
                                         </div>
                                     </div>
-                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1.5px solid #7e22ce;">
-                                        <field name="total_digital_resources" readonly="1" class="fw-bold" /> Materials
-                                    </span>
+                                    <span class="badge px-3 py-1 rounded-pill fw-bold" style="background-color: #faf5ff; color: #7e22ce; border: 1.5px solid #7e22ce;">All 6 Sections</span>
                                 </div>
 
                                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Total Digital Materials:</span>
-                                    <span class="small" style="color: #7e22ce !important; font-weight: 800;"><field name="total_digital_resources" readonly="1" class="fw-bold" /> Materials</span>
-                                </div>
-
-                                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">E-Books Catalog:</span>
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="ebooks_count" readonly="1" class="fw-bold" /> Titles</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Materials in Catalog:</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="total_digital_resources" readonly="1" class="fw-bold" /> Titles (<field name="elibrary_copies_count" readonly="1" class="fw-bold" /> Copies)</span>
                                 </div>
                                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Audiobooks &amp; Media:</span>
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="audiobooks_count" readonly="1" class="fw-bold" /> Files</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Enrolled Students:</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="elibrary_students_count" readonly="1" class="fw-bold" /> Students</span>
                                 </div>
                                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Journals &amp; Periodicals:</span>
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="journals_count" readonly="1" class="fw-bold" /> Periodicals</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Active Borrowings:</span>
+                                    <span class="small" style="color: #166534 !important; font-weight: 800;"><field name="elibrary_active_access" readonly="1" class="fw-bold" /> Active</span>
                                 </div>
                                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: #e2e8f0 !important;">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Digital Maps &amp; Assets:</span>
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;"><field name="maps_count" readonly="1" class="fw-bold" /> Resources</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Overdue Materials:</span>
+                                    <span class="small" style="color: #dc2626 !important; font-weight: 800;"><field name="elibrary_overdue_loans" readonly="1" class="fw-bold" /> Overdue</span>
                                 </div>
                                 <div class="d-flex justify-content-between py-2 mb-3">
-                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Active Digital Access:</span>
-                                    <span class="small" style="color: #7e22ce !important; font-weight: 800;"><field name="elibrary_active_access" readonly="1" class="fw-bold" /> Issued</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 700;">Unpaid Late Fees:</span>
+                                    <span class="small" style="color: #000000 !important; font-weight: 800;"><field name="elibrary_unpaid_fines" readonly="1" class="d-inline fw-bold" /></span>
                                 </div>
                                 <div class="mt-auto pt-2">
                                     <button name="action_view_elibrary" type="object" class="btn btn-sm btn-primary w-100 fw-bold rounded-pill text-white py-2 shadow-sm" style="background-color: #7e22ce !important; border: 2px solid #7e22ce !important; color: #ffffff !important;">

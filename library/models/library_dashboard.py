@@ -182,7 +182,11 @@ class LibraryDashboard(models.TransientModel):
     audiobooks_count = fields.Integer(string='Audio Books & Media', compute='_compute_dashboard_metrics')
     journals_count = fields.Integer(string='E-Journals & Magazines', compute='_compute_dashboard_metrics')
     maps_count = fields.Integer(string='Digital Maps & Assets', compute='_compute_dashboard_metrics')
+    elibrary_copies_count = fields.Integer(string='E-Library Total Copies', compute='_compute_dashboard_metrics')
+    elibrary_students_count = fields.Integer(string='E-Library Enrolled Students', compute='_compute_dashboard_metrics')
     elibrary_active_access = fields.Integer(string='Active Digital Access', compute='_compute_dashboard_metrics')
+    elibrary_overdue_loans = fields.Integer(string='E-Library Overdue Materials', compute='_compute_dashboard_metrics')
+    elibrary_unpaid_fines = fields.Monetary(string='E-Library Unpaid Late Fees', currency_field='currency_id', compute='_compute_dashboard_metrics')
 
     # Total Overall Collection Counter (Physical + Digital)
     total_all_collection_count = fields.Integer(string='Total Collection', compute='_compute_dashboard_metrics')
@@ -265,6 +269,7 @@ class LibraryDashboard(models.TransientModel):
 
             # Digital Materials
             rec.total_digital_resources = len(dig_books)
+            rec.elibrary_copies_count = sum(max(0, int(b.total_qty or 0)) for b in dig_books)
             ebooks = dig_books.filtered(lambda b: _item_code(b) in ebooks_codes)
             audiobooks = dig_books.filtered(lambda b: _item_code(b) in audiobooks_codes)
             journals = dig_books.filtered(lambda b: _item_code(b) in journals_codes)
@@ -283,9 +288,10 @@ class LibraryDashboard(models.TransientModel):
             rec.total_students_count = len(students)
             rec.total_educators_count = len(all_members.filtered(lambda m: m.member_category in ['teacher', 'lecturer', 'staff']))
             
-            # Junior vs Senior Students
+            # Junior vs Senior vs E-Library Students
             rec.junior_students_count = len(students)
             rec.senior_students_count = len(students.filtered(lambda m: m.library_tier == 'senior' or (m.department_id and m.department_id.code in ['middle', 'senior', 'post_senior', 'MID', 'USEC', 'SSEC', 'SEN'])))
+            rec.elibrary_students_count = len(students)
 
             # Loans & Borrowings
             active_borrows = Borrow.search([
@@ -326,8 +332,9 @@ class LibraryDashboard(models.TransientModel):
 
             rec.junior_overdue_loans = len(jr_overdue_borrows)
             rec.senior_overdue_loans = len(sr_overdue_borrows)
+            rec.elibrary_overdue_loans = len(elib_overdue)
 
-            # Junior and Senior Borrows for Fines
+            # Junior, Senior and E-Library Borrows for Fines
             jr_borrows = Borrow.search([
                 '|', ('borrow_school_library_unit', '=', 'junior'),
                 '|', ('member_department_id.code', 'in', ['pre_grade', 'lower_primary', 'upper_primary', 'EYFS', 'LPRIM', 'UPRIM', 'PRIM']),
@@ -341,6 +348,12 @@ class LibraryDashboard(models.TransientModel):
                 ('member_grade', 'in', ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'Grade 13', 'Year 6', 'Year 7', 'Year 8', 'Year 9', 'Year 10', 'Year 11', 'Year 12', 'Year 13'])
             ])
             rec.senior_unpaid_fines = sum(sr_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('late_fee_amount'))
+
+            elib_all_borrows = Borrow.search([
+                '|', ('borrow_school_library_unit', '=', 'elibrary'),
+                ('book_id.collection_type', '=', 'electronic'),
+            ])
+            rec.elibrary_unpaid_fines = sum(elib_all_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('late_fee_amount'))
 
             # Total Overall Collection
             rec.total_all_collection_count = rec.total_physical_copies + rec.total_digital_resources
