@@ -9,7 +9,7 @@
         Library Management System for managing books, authors, publishers, members, borrowings, fines, and configuration.
     """,
     'author': 'Custom Development',
-    'depends': ['base', 'mail', 'account', 'barcodes'],
+    'depends': ['base', 'mail', 'account', 'barcodes', 'hr', 'custom_ilma_student_information'],
     'data': [
         'security/library_security.xml',
         'security/ir.model.access.csv',

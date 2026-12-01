@@ -399,6 +399,23 @@ class LibraryMember(models.Model):
     avatar_image = fields.Image(string='Avatar Image', max_width=1024, max_height=1024)
     active = fields.Boolean(string='Active', default=True)
 
+    ilma_student_id = fields.Many2one(
+        'ilma.student',
+        string='Linked Student Record',
+        index=True,
+        ondelete='set null',
+        copy=False,
+        help='Original student profile in Ilma Students app',
+    )
+    employee_id = fields.Many2one(
+        'hr.employee',
+        string='Linked Employee Record',
+        index=True,
+        ondelete='set null',
+        copy=False,
+        help='Original staff or teacher profile in Employees app',
+    )
+
     @api.model
     def _get_next_student_id_for_grade_and_section(self, grade, class_section='A'):
         import re

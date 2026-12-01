@@ -156,6 +156,12 @@ class LibraryDashboard(models.TransientModel):
         except Exception:
             pass
 
+        # Trigger on-demand sync of school students and teachers into library members
+        try:
+            Member._auto_sync_school_members()
+        except Exception:
+            pass
+
         for rec in self:
             # Physical Books
             phys_books = Book.search([('collection_type', '=', 'physical')])
@@ -664,6 +670,9 @@ class LibraryDashboard(models.TransientModel):
             'target': 'current',
             'context': {'default_collection_type': 'physical'},
         }
+
+    def action_sync_school_members(self):
+        return self.env['library.member'].action_force_sync_all_school_members()
 
     @api.model
     def default_get(self, fields_list):

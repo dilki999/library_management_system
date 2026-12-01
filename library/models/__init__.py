@@ -20,3 +20,4 @@ from . import library_class
 from . import library_asset
 from . import library_dashboard
 from . import res_config_settings
+from . import library_member_sync

@@ -279,6 +279,8 @@
                             <field name="address" string="Residential Address" placeholder="Street Address, City..." />
                             <field name="block_reason" string="Block Reason" invisible="state != 'blocked'" />
                             <field name="partner_id" string="Accounting Partner" readonly="1" invisible="not partner_id" groups="account.group_account_user,library.group_library_manager" />
+                            <field name="ilma_student_id" string="Linked Student Profile" readonly="1" invisible="not ilma_student_id" />
+                            <field name="employee_id" string="Linked Staff Profile" readonly="1" invisible="not employee_id" />
                         </group>
                         <group string="Membership &amp; Validity">
                             <field name="state" widget="badge" string="Membership Status"
@@ -294,35 +296,7 @@
                         </group>
                     </group>
 
-                    <!--  Career Ambition & Interest Section -->
-                    <div class="card mb-3 p-3 border shadow-sm bg-light">
-                        <h5 class="fw-bold text-dark mb-3"><i class="fa fa-compass text-primary me-2" />Career Ambition &amp; Interest</h5>
-                        <div class="row g-3">
-                            <!-- 1. Primary Career Ambition -->
-                            <div class="col-md-6 border-end">
-                                <label for="ambition_id" string="Career Ambition:" class="fw-bold text-dark mb-1 d-block" />
-                                <field name="ambition_id" placeholder="Choose career (e.g. Doctor, Software Engineer, Influencer, Player)..." class="fw-bold fs-6 mb-2" />
-                                <div invisible="not ambition_id">
-                                    <label for="ambition_category_ids" string="Recommended Book Categories:" class="small text-muted fw-bold mb-1 d-block" />
-                                    <field name="ambition_category_ids" widget="many2many_tags" class="mb-2" />
-                                    <div>
-                                        <button name="action_view_recommended_books" type="object" string="Browse Career Ambition Books" class="btn btn-primary btn-sm fw-bold" invisible="ambition_book_count == 0" />
-                                        <span class="text-muted small ms-2" invisible="ambition_book_count == 0">(<field name="ambition_book_count" readonly="1" class="d-inline fw-bold" />books in stock)</span>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <!-- 2. Interests / Passions -->
-                            <div class="col-md-6">
-                                <label for="interest_ids" string="Interests &amp; Passions (Hobbies and Careers):" class="fw-bold text-dark mb-1 d-block" />
-                                <field name="interest_ids" widget="many2many_tags" placeholder="Select interests &amp; passions (e.g. Social Media, Sports, Robotics, Art)..." class="mb-2" />
-                                <div invisible="not interest_ids">
-                                    <button name="action_view_interest_books" type="object" string="Browse Interest Books" class="btn btn-outline-primary btn-sm fw-bold" invisible="interest_book_count == 0" />
-                                    <span class="text-muted small ms-2" invisible="interest_book_count == 0">(<field name="interest_book_count" readonly="1" class="d-inline fw-bold" />matching books)</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <notebook>
                         <page string="Currently Borrowed Books" name="active_borrowings">
                             <field name="active_borrow_ids" readonly="1">
