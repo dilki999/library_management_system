@@ -13,6 +13,7 @@
                     <field name="institution_type" invisible="1" />
                     <field name="total_digital_resources" invisible="1" />
                     <field name="total_all_collection_count" invisible="1" />
+                    <field name="total_unpaid_fines" invisible="1" />
                     
                     <!-- ===================================================== -->
                     <!-- 1. TOP HEADER (Dynamic School vs University Header)    -->
@@ -195,14 +196,14 @@
                             </div>
                         </div>
 
-                        <!-- Card 4: Outstanding Fines -->
+                        <!-- Card 4: Outstanding Late Fees (Due Date Overdue) -->
                         <div class="col-12 col-sm-6 col-lg-4 col-xl" style="min-width: 180px;">
                             <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #dce8df;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <div style="color: #1e6042;">
-                                        <i class="fa fa-money fs-4" title="Fines" />
+                                        <i class="fa fa-calendar-times-o fs-4" title="Late Fees" />
                                     </div>
-                                    <button name="action_view_all_fines" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="Manage Fines">
+                                    <button name="action_view_late_fees" type="object" class="btn btn-sm p-0 text-success text-decoration-none fw-bold" title="View Overdue Late Fees">
                                         View <i class="fa fa-arrow-right small ms-1" />
                                     </button>
                                 </div>
@@ -210,10 +211,33 @@
                                     LATE FEES (RS.)
                                 </div>
                                 <div class="fs-1 fw-bold my-1 text-dark" style="font-size: 2.1rem !important;">
-                                    <field name="total_unpaid_fines" readonly="1" class="fw-bold" />
+                                    <field name="total_unpaid_late_fees" readonly="1" class="fw-bold" />
                                 </div>
-                                <div class="small fw-semibold text-secondary mt-auto pt-1" style="color: #64748b !important;">
-                                    Outstanding unpaid fines
+                                <div class="small fw-semibold mt-auto pt-1" style="color: #000000 !important; font-size: 0.75rem;">
+                                    Overdue return late fees
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Penalties (Damaged & Lost Books) -->
+                        <div class="col-12 col-sm-6 col-lg-4 col-xl" style="min-width: 180px;">
+                            <div class="card shadow-sm rounded-4 p-3 h-100 bg-white d-flex flex-column" style="border: 1.5px solid #fee2e2;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div style="color: #dc2626;">
+                                        <i class="fa fa-exclamation-triangle fs-4" title="Penalties" />
+                                    </div>
+                                    <button name="action_view_penalties" type="object" class="btn btn-sm p-0 text-danger text-decoration-none fw-bold" title="View Lost &amp; Damaged Penalties">
+                                        View <i class="fa fa-arrow-right small ms-1" />
+                                    </button>
+                                </div>
+                                <div class="fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.8rem; color: #475569;">
+                                    PENALTIES (RS.)
+                                </div>
+                                <div class="fs-1 fw-bold my-1 text-dark" style="font-size: 2.1rem !important;">
+                                    <field name="total_unpaid_penalties" readonly="1" class="fw-bold" />
+                                </div>
+                                <div class="small fw-semibold mt-auto pt-1" style="color: #000000 !important; font-size: 0.75rem;">
+                                    Damaged &amp; lost book penalties
                                 </div>
                             </div>
                         </div>

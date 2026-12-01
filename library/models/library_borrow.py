@@ -1039,6 +1039,12 @@ class LibraryBorrow(models.Model):
         tracking=True,
         help="Check this box if the book is damaged on return to automatically charge the full book price as penalty."
     )
+    is_lost = fields.Boolean(
+        string='Lost',
+        default=False,
+        tracking=True,
+        help="Check this box if the book is lost to automatically charge the full book replacement price as penalty."
+    )
     damage_fine_amount = fields.Monetary(
         string='Damaged Book Penalty (Rs.)',
         currency_field='currency_id',
@@ -1142,6 +1148,7 @@ class LibraryBorrow(models.Model):
     @api.onchange('is_damaged')
     def _onchange_is_damaged(self):
         if self.is_damaged:
+            self.is_lost = False
             self.return_condition = 'damaged'
             self.damage_fine_amount = self.book_id.book_price or 1000.0
         else:
@@ -1153,30 +1160,48 @@ class LibraryBorrow(models.Model):
         self._compute_fine_reason()
         self._compute_fine_state()
 
+    @api.onchange('is_lost')
+    def _onchange_is_lost(self):
+        if self.is_lost:
+            self.is_damaged = False
+            self.return_condition = 'lost'
+            self.damage_fine_amount = self.book_id.book_price or 1000.0
+        else:
+            if self.return_condition == 'lost':
+                self.return_condition = 'good'
+                self.damage_fine_amount = 0.0
+                self.damage_loss_details = False
+        self._compute_total_fine_amount()
+        self._compute_fine_reason()
+        self._compute_fine_state()
+
     @api.onchange('return_condition')
     def _onchange_return_condition(self):
         if self.return_condition == 'damaged':
             self.is_damaged = True
+            self.is_lost = False
             if not self.damage_fine_amount or self.damage_fine_amount <= 0:
                 self.damage_fine_amount = self.book_id.book_price or 1000.0
         elif self.return_condition == 'lost':
             self.is_damaged = False
+            self.is_lost = True
             if not self.damage_fine_amount or self.damage_fine_amount <= 0:
                 self.damage_fine_amount = self.book_id.book_price or 1000.0
         else:
             self.is_damaged = False
+            self.is_lost = False
             self.damage_fine_amount = 0.0
             self.damage_loss_details = False
         self._compute_total_fine_amount()
         self._compute_fine_reason()
         self._compute_fine_state()
 
-    @api.depends('return_condition', 'is_damaged', 'book_id.book_price', 'fine_state')
+    @api.depends('return_condition', 'is_damaged', 'is_lost', 'book_id.book_price', 'fine_state')
     def _compute_damage_fine_amount(self):
         for record in self:
             if record.fine_state in ['paid', 'waived'] and record.damage_fine_amount > 0:
                 continue
-            if record.is_damaged or record.return_condition in ['damaged', 'lost']:
+            if record.is_damaged or record.is_lost or record.return_condition in ['damaged', 'lost']:
                 if not record.damage_fine_amount or record.damage_fine_amount <= 0:
                     record.damage_fine_amount = record.book_id.book_price or 1000.0
             else:
@@ -1187,24 +1212,24 @@ class LibraryBorrow(models.Model):
         for record in self:
             record.total_fine_amount = (record.late_fee_amount or 0.0) + (record.damage_fine_amount or 0.0)
 
-    @api.depends('return_condition', 'is_damaged', 'days_overdue', 'late_fee_amount', 'damage_fine_amount', 'daily_due_rate')
+    @api.depends('return_condition', 'is_damaged', 'is_lost', 'days_overdue', 'late_fee_amount', 'damage_fine_amount', 'daily_due_rate')
     def _compute_fine_reason(self):
         for record in self:
             reasons = []
             if (record.days_overdue or 0) > 0 and (record.late_fee_amount or 0) > 0:
                 reasons.append(f"Late Overdue Fine ({record.days_overdue} Day(s) @ Rs. {record.daily_due_rate or 10.0:,.0f}/day: Rs. {record.late_fee_amount:,.2f})")
 
-            if record.return_condition == 'damaged' or record.is_damaged:
-                reasons.append(f"Damaged Book Fine (Full Book Price: Rs. {record.damage_fine_amount:,.2f})")
-            elif record.return_condition == 'lost':
+            if record.is_lost or record.return_condition == 'lost':
                 reasons.append(f"Lost Book Replacement (Full Price: Rs. {record.damage_fine_amount:,.2f})")
+            elif record.is_damaged or record.return_condition == 'damaged':
+                reasons.append(f"Damaged Book Fine (Full Book Price: Rs. {record.damage_fine_amount:,.2f})")
 
             if reasons:
                 record.fine_reason = " + ".join(reasons)
             else:
                 record.fine_reason = "No Fine"
 
-    @api.depends('late_fee_amount', 'damage_fine_amount', 'total_fine_amount', 'days_overdue', 'daily_due_rate', 'return_condition', 'is_damaged', 'book_id.book_price', 'damage_loss_details')
+    @api.depends('late_fee_amount', 'damage_fine_amount', 'total_fine_amount', 'days_overdue', 'daily_due_rate', 'return_condition', 'is_damaged', 'is_lost', 'book_id.book_price', 'damage_loss_details')
     def _compute_fine_breakdown_html(self):
         for record in self:
             if not record.total_fine_amount or record.total_fine_amount <= 0:
@@ -1522,15 +1547,22 @@ class LibraryBorrow(models.Model):
                 record.member_id.sudo()._compute_borrow_counts()
 
     def action_return_book(self):
-        """Circulation Flow - Return Book & add back to inventory with Damaged condition handling"""
+        """Circulation Flow - Return Book & add back to inventory with Damaged / Lost condition handling"""
         today = fields.Date.today()
         for record in self:
-            cond = 'damaged' if record.is_damaged else (record.return_condition or 'good')
+            if record.is_lost or record.return_condition == 'lost':
+                cond = 'lost'
+            elif record.is_damaged or record.return_condition == 'damaged':
+                cond = 'damaged'
+            else:
+                cond = 'good'
+
             record.sudo().write({
                 'actual_return_date': today,
                 'state': 'returned',
                 'return_condition': cond,
                 'is_damaged': (cond == 'damaged'),
+                'is_lost': (cond == 'lost'),
             })
             record._compute_days_overdue()
             record._compute_late_fee_amount()
@@ -1538,12 +1570,20 @@ class LibraryBorrow(models.Model):
             record._compute_total_fine_amount()
             record._compute_fine_reason()
             record._compute_fine_state()
-            record.book_id.sudo().action_return()
+            if cond != 'lost':
+                record.book_id.sudo().action_return()
+            else:
+                record.book_id.sudo()._compute_quantities()
             if record.member_id:
                 record.member_id.sudo()._compute_borrow_counts()
-            if record.is_damaged or cond == 'damaged':
+            if cond == 'damaged':
                 record.message_post(
                     body=f"⚠️ Book '{record.book_id.name}' was returned <strong>DAMAGED</strong>. Full book price penalty of Rs. {record.damage_fine_amount:,.2f} LKR applied.",
+                    message_type='comment'
+                )
+            elif cond == 'lost':
+                record.message_post(
+                    body=f"❌ Book '{record.book_id.name}' was declared <strong>LOST</strong> by student. Replacement cost fine of Rs. {record.damage_fine_amount:,.2f} LKR applied.",
                     message_type='comment'
                 )
 
@@ -1553,6 +1593,7 @@ class LibraryBorrow(models.Model):
         for record in self:
             record.sudo().write({
                 'is_damaged': True,
+                'is_lost': False,
                 'return_condition': 'damaged',
                 'actual_return_date': record.actual_return_date or today,
                 'state': 'returned',
@@ -1587,6 +1628,8 @@ class LibraryBorrow(models.Model):
         today = fields.Date.today()
         for record in self:
             record.sudo().write({
+                'is_lost': True,
+                'is_damaged': False,
                 'return_condition': 'lost',
                 'actual_return_date': record.actual_return_date or today,
                 'state': 'returned',

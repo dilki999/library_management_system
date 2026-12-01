@@ -87,6 +87,8 @@ class LibraryDashboard(models.TransientModel):
     issued_today_count = fields.Integer(string='Issued Today', compute='_compute_dashboard_metrics')
     
     total_unpaid_fines = fields.Monetary(string='Outstanding Late Fees & Fines', currency_field='currency_id', compute='_compute_dashboard_metrics')
+    total_unpaid_late_fees = fields.Monetary(string='Outstanding Late Fees', currency_field='currency_id', compute='_compute_dashboard_metrics')
+    total_unpaid_penalties = fields.Monetary(string='Outstanding Penalties', currency_field='currency_id', compute='_compute_dashboard_metrics')
     total_paid_fines = fields.Monetary(string='Settled Fines Collected', currency_field='currency_id', compute='_compute_dashboard_metrics')
     total_waived_fines = fields.Monetary(string='Waived Fines', currency_field='currency_id', compute='_compute_dashboard_metrics')
 
@@ -284,14 +286,14 @@ class LibraryDashboard(models.TransientModel):
                 '|', ('member_department_id.code', 'in', ['pre_grade', 'lower_primary', 'upper_primary', 'EYFS', 'LPRIM', 'UPRIM', 'PRIM']),
                 ('member_grade', 'in', ['Playgroup', 'Nursery', 'Pre-Grade', 'LKG', 'UKG', 'Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'])
             ])
-            rec.junior_unpaid_fines = sum(jr_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('total_fine_amount'))
+            rec.junior_unpaid_fines = sum(jr_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('late_fee_amount'))
 
             sr_borrows = Borrow.search([
                 '|', ('borrow_school_library_unit', '=', 'senior'),
                 '|', ('member_department_id.code', 'in', ['middle', 'senior', 'post_senior', 'MID', 'USEC', 'SSEC', 'SEN']),
                 ('member_grade', 'in', ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'Grade 13', 'Year 6', 'Year 7', 'Year 8', 'Year 9', 'Year 10', 'Year 11', 'Year 12', 'Year 13'])
             ])
-            rec.senior_unpaid_fines = sum(sr_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('total_fine_amount'))
+            rec.senior_unpaid_fines = sum(sr_borrows.filtered(lambda b: b.fine_state == 'unpaid').mapped('late_fee_amount'))
 
             # Total Overall Collection
             rec.total_all_collection_count = rec.total_physical_copies + rec.total_digital_resources
@@ -393,9 +395,18 @@ class LibraryDashboard(models.TransientModel):
             rec.uni_batch_25_count = len(uni_students.filtered(lambda m: m.batch in ['25.1', '25.2']))
             rec.uni_batch_26_count = len(uni_students.filtered(lambda m: m.batch in ['26.1', '26.2']))
 
-            # Total Fines
-            all_borrows_fines = Borrow.search([('total_fine_amount', '>', 0)])
-            rec.total_unpaid_fines = sum(all_borrows_fines.filtered(lambda b: b.fine_state == 'unpaid').mapped('total_fine_amount'))
+            # Total Fines & Penalties Separation
+            all_borrows_fines = Borrow.search(['|', ('late_fee_amount', '>', 0), ('damage_fine_amount', '>', 0)])
+            unpaid_fines_list = all_borrows_fines.filtered(lambda b: b.fine_state == 'unpaid')
+            
+            # Late Fees (due date pahu unama ganna fund eka witharai)
+            rec.total_unpaid_late_fees = sum(unpaid_fines_list.mapped('late_fee_amount'))
+            
+            # Penalties (poth damaged hari lost hari unama ganna fund eka)
+            rec.total_unpaid_penalties = sum(unpaid_fines_list.mapped('damage_fine_amount'))
+            
+            # Outstanding fines (kept for backward compatibility)
+            rec.total_unpaid_fines = rec.total_unpaid_late_fees
             rec.total_paid_fines = sum(all_borrows_fines.filtered(lambda b: b.fine_state == 'paid').mapped('total_fine_amount'))
             rec.total_waived_fines = sum(all_borrows_fines.filtered(lambda b: b.fine_state == 'waived').mapped('total_fine_amount'))
 
@@ -584,6 +595,20 @@ class LibraryDashboard(models.TransientModel):
 
     def action_view_all_fines(self):
         return self.env.ref('library.action_library_fines_management').read()[0]
+
+    def action_view_late_fees(self):
+        action = self.env.ref('library.action_library_fines_management').read()[0]
+        action['name'] = _('Late Fees (Overdue Loans)')
+        action['domain'] = [('late_fee_amount', '>', 0)]
+        action['context'] = {'search_default_group_library_unit': 1}
+        return action
+
+    def action_view_penalties(self):
+        action = self.env.ref('library.action_library_fines_management').read()[0]
+        action['name'] = _('Penalties (Damaged & Lost Books)')
+        action['domain'] = ['|', ('damage_fine_amount', '>', 0), ('return_condition', 'in', ['damaged', 'lost'])]
+        action['context'] = {'search_default_group_library_unit': 1}
+        return action
 
     def action_view_junior_fines(self):
         return self.env.ref('library.action_library_fines_junior').read()[0]
