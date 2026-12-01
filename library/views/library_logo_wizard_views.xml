@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_library_logo_wizard_form" model="ir.ui.view">
+        <field name="name">library.logo.wizard.form</field>
+        <field name="model">library.logo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Institution Logo &amp; Branding">
+                <div class="alert alert-light border shadow-sm d-flex align-items-center mb-3 p-3 rounded" role="alert">
+                    <i class="fa fa-info-circle fs-3 text-success me-3" title="Information" />
+                    <div class="small text-muted">
+                        Upload your official school / institution logo or crest below. This logo will automatically display across the <strong>Library Dashboard</strong>, <strong>Student Library Cards</strong>, and <strong>Lending Receipts</strong>.
+                    </div>
+                </div>
+                <div class="row align-items-center my-3 g-3">
+                    <div class="col-sm-4 text-center">
+                        <field name="institution_logo" widget="image" class="oe_avatar shadow-sm border rounded p-1 bg-white" options="{'size': [130, 130]}" />
+                        <div class="text-muted small mt-2">
+                            <i class="fa fa-camera me-1" title="Camera" />Click image to upload logo
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="mb-3">
+                            <label for="institution_name" string="Institution / School Name" class="fw-bold mb-1 d-block" />
+                            <field name="institution_name" class="form-control fs-6 fw-bold" placeholder="e.g. ILMA International Girls' School" />
+                        </div>
+                        <div class="d-flex align-items-center mt-3">
+                            <field name="update_company_logo" class="me-2" />
+                            <label for="update_company_logo" string="Also set as main Odoo Company Logo" class="text-muted small fw-semibold" />
+                        </div>
+                    </div>
+                </div>
+                <footer>
+                    <button name="action_save_logo" string="Save &amp; Apply Logo" type="object" class="btn btn-primary fw-bold px-3" />
+                    <button string="Cancel" class="btn btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -15,6 +15,11 @@
                                 <field name="library_institution_type" widget="radio" class="d-flex flex-wrap gap-4 fs-6" />
                             </div>
                         </setting>
+                        <setting string="Institution Logo" help="Upload the official crest or logo for your school or institution.">
+                            <div class="content-group">
+                                <field name="library_school_logo" widget="image" class="oe_avatar shadow-sm border rounded p-1 bg-white" />
+                            </div>
+                        </setting>
                     </block>
 
                     <!-- 2. Circulation Rules & Fines -->

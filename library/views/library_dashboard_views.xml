@@ -19,13 +19,28 @@
                     <!-- 1A. SCHOOL HEADER -->
                     <div invisible="institution_type == 'university'" class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-success border-opacity-10">
                         <div class="d-flex align-items-center gap-3">
-                            <div invisible="not institution_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; min-width: 70px; max-width: 70px; border-color: #cbd5e1 !important;">
-                                <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" />
+                            <div class="position-relative d-inline-block" style="width: 72px; height: 72px; min-width: 72px; cursor: pointer;">
+                                <div class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center w-100 h-100" style="border-color: #cbd5e1 !important;">
+                                    <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" invisible="not institution_logo" />
+                                    <div invisible="institution_logo" class="text-center text-muted">
+                                        <i class="fa fa-university fs-3 text-secondary opacity-50" title="Institution" />
+                                        <div style="font-size: 9px; font-weight: 600; color: #64748b;">Add Logo</div>
+                                    </div>
+                                </div>
+                                <button name="action_open_change_logo_wizard" type="object" class="btn position-absolute top-0 start-0 w-100 h-100 p-0 border-0 bg-transparent" title="Click to Upload / Change Institution Logo" style="z-index: 5;" />
+                                <button name="action_open_change_logo_wizard" type="object" class="btn btn-sm btn-light border position-absolute bottom-0 end-0 p-0 shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; margin-bottom: -4px; margin-right: -4px; background: #ffffff !important; z-index: 10;" title="Click to Upload / Change Institution Logo">
+                                    <i class="fa fa-camera text-primary" style="font-size: 11px;" title="Camera" />
+                                </button>
                             </div>
                             <div>
-                                <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
-                                    <field name="institution_name" readonly="1" class="d-inline" /> Library Dashboard
-                                </h2>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
+                                        <field name="institution_name" readonly="1" class="d-inline" /> Library Dashboard
+                                    </h2>
+                                    <button name="action_open_change_logo_wizard" type="object" class="btn btn-sm btn-link text-decoration-none p-0 text-muted" title="Upload / Edit School Logo &amp; Name">
+                                        <i class="fa fa-pencil text-secondary small" title="Edit" />
+                                    </button>
+                                </div>
                                 <p class="text-secondary fw-semibold mb-0 fs-6" style="color: #475569 !important;">
                                     Library collection, circulation, active loans, and all 6 school sections
                                 </p>
@@ -48,13 +63,28 @@
                     <!-- 1B. UNIVERSITY HEADER -->
                     <div invisible="institution_type != 'university'" class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-primary border-opacity-10">
                         <div class="d-flex align-items-center gap-3">
-                            <div invisible="not institution_logo" class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; min-width: 70px; max-width: 70px; border-color: #cbd5e1 !important;">
-                                <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" />
+                            <div class="position-relative d-inline-block" style="width: 72px; height: 72px; min-width: 72px; cursor: pointer;">
+                                <div class="p-1 bg-white border rounded-3 shadow-sm d-flex align-items-center justify-content-center w-100 h-100" style="border-color: #cbd5e1 !important;">
+                                    <field name="institution_logo" widget="image" options="{'size': [62, 62]}" style="max-width: 62px; max-height: 62px; width: 62px; height: 62px; object-fit: contain;" invisible="not institution_logo" />
+                                    <div invisible="institution_logo" class="text-center text-muted">
+                                        <i class="fa fa-university fs-3 text-secondary opacity-50" title="Institution" />
+                                        <div style="font-size: 9px; font-weight: 600; color: #64748b;">Add Logo</div>
+                                    </div>
+                                </div>
+                                <button name="action_open_change_logo_wizard" type="object" class="btn position-absolute top-0 start-0 w-100 h-100 p-0 border-0 bg-transparent" title="Click to Upload / Change Institution Logo" style="z-index: 5;" />
+                                <button name="action_open_change_logo_wizard" type="object" class="btn btn-sm btn-light border position-absolute bottom-0 end-0 p-0 shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; margin-bottom: -4px; margin-right: -4px; background: #ffffff !important; z-index: 10;" title="Click to Upload / Change Institution Logo">
+                                    <i class="fa fa-camera text-primary" style="font-size: 11px;" title="Camera" />
+                                </button>
                             </div>
                             <div>
-                                <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
-                                    <field name="institution_name" readonly="1" class="d-inline" /> Library Portal
-                                </h2>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.3px;">
+                                        <field name="institution_name" readonly="1" class="d-inline" /> Library Portal
+                                    </h2>
+                                    <button name="action_open_change_logo_wizard" type="object" class="btn btn-sm btn-link text-decoration-none p-0 text-muted" title="Upload / Edit School Logo &amp; Name">
+                                        <i class="fa fa-pencil text-secondary small" title="Edit" />
+                                    </button>
+                                </div>
                                 <p class="text-secondary fw-semibold mb-0 fs-6" style="color: #475569 !important;">
                                     Academic faculties, degree programs, undergraduate readership, batch circulation &amp; research archives
                                 </p>

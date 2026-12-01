@@ -42,6 +42,7 @@
         'views/library_borrow_views.xml',
         'views/library_barcode_scan_views.xml',
         'views/library_asset_views.xml',
+        'views/library_logo_wizard_views.xml',
         'views/library_dashboard_views.xml',
         'views/menu_views.xml',
         'data/demo_data.xml',

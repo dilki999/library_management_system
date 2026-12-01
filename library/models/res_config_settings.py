@@ -26,7 +26,7 @@ class ResConfigSettings(models.TransientModel):
     library_school_logo = fields.Image(
         string='School Logo',
         related='library_default_school_id.image',
-        readonly=True
+        readonly=False
     )
     library_default_university_id = fields.Many2one(
         'library.school',

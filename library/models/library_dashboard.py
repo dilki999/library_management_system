@@ -22,12 +22,51 @@ class LibraryDashboard(models.TransientModel):
     institution_logo = fields.Image(string='Institution Logo', compute='_compute_institution_info')
 
     def _compute_institution_info(self):
+        ICP = self.env['ir.config_parameter'].sudo()
+        default_sch_id = ICP.get_param('library.default_school_id')
         for rec in self:
             rec.institution_type = 'school'
-            sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1)
+            sch = False
+            if default_sch_id and default_sch_id.isdigit():
+                sch = self.env['library.school'].browse(int(default_sch_id))
+                if not sch.exists():
+                    sch = False
+            if not sch:
+                sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1) or self.env['library.school'].search([], limit=1)
             comp = self.env.company
-            rec.institution_name = sch.name if sch else "ILMA International Girls' School"
+            rec.institution_name = sch.name if sch else (ICP.get_param('library.school_name') or "ILMA International Girls' School")
             rec.institution_logo = sch.image if (sch and sch.image) else (comp.logo if comp else False)
+
+    def action_open_change_logo_wizard(self):
+        self.ensure_one()
+        ICP = self.env['ir.config_parameter'].sudo()
+        default_sch_id = ICP.get_param('library.default_school_id')
+        sch = False
+        if default_sch_id and default_sch_id.isdigit():
+            sch = self.env['library.school'].browse(int(default_sch_id))
+            if not sch.exists():
+                sch = False
+        if not sch:
+            sch = self.env['library.school'].search([('name', 'ilike', 'ILMA')], limit=1) or self.env['library.school'].search([], limit=1)
+
+        comp = self.env.company
+        name = sch.name if sch else (ICP.get_param('library.school_name') or (comp.name if comp else "ILMA International Girls' School"))
+        logo = sch.image if (sch and sch.image) else (comp.logo if comp else False)
+
+        wizard = self.env['library.logo.wizard'].create({
+            'school_id': sch.id if sch else False,
+            'institution_name': name,
+            'institution_logo': logo,
+            'update_company_logo': True,
+        })
+        return {
+            'name': _('Upload / Change Institution Logo'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'library.logo.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
 
     # ==========================================
     # GLOBAL KPI STATS
