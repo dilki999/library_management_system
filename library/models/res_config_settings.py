@@ -928,6 +928,7 @@ class ResConfigSettings(models.TransientModel):
             itype = self.env['ir.config_parameter'].sudo().get_param('library.institution_type', default='school')
 
         school_menu_xmlids = [
+            'library.menu_physical_library_root',
             'library.menu_junior_library_root',
             'library.menu_senior_library_root',
             'library.menu_elibrary_root',

@@ -18,13 +18,20 @@
               sequence="1" />
 
     <!-- ========================================================= -->
-    <!-- 2. JUNIOR LIBRARY                                         -->
+    <!-- 2. PHYSICAL LIBRARY                                       -->
     <!-- ========================================================= -->
-    <menuitem id="menu_junior_library_root"
-              name="Junior Library"
+    <menuitem id="menu_physical_library_root"
+              name="Physical Library"
               parent="menu_library_root"
               groups="group_library_user,group_library_manager"
               sequence="2" />
+
+    <!-- 2.1 JUNIOR LIBRARY                                        -->
+    <menuitem id="menu_junior_library_root"
+              name="Junior Library"
+              parent="menu_physical_library_root"
+              groups="group_library_user,group_library_manager"
+              sequence="1" />
 
     <menuitem id="menu_junior_issued_books"
               name="Issued Books"
@@ -61,14 +68,12 @@
               groups="group_library_user,group_library_manager"
               sequence="5" />
 
-    <!-- ========================================================= -->
-    <!-- 3. SENIOR LIBRARY                                         -->
-    <!-- ========================================================= -->
+    <!-- 2.2 SENIOR LIBRARY                                        -->
     <menuitem id="menu_senior_library_root"
               name="Senior Library"
-              parent="menu_library_root"
+              parent="menu_physical_library_root"
               groups="group_library_user,group_library_manager"
-              sequence="3" />
+              sequence="2" />
 
     <menuitem id="menu_senior_issued_books"
               name="Issued Books"
@@ -106,13 +111,13 @@
               sequence="5" />
 
     <!-- ========================================================= -->
-    <!-- 4. E-LIBRARY                                              -->
+    <!-- 3. E-LIBRARY                                              -->
     <!-- ========================================================= -->
     <menuitem id="menu_elibrary_root"
               name="E-Library"
               parent="menu_library_root"
               groups="group_library_user,group_library_manager"
-              sequence="4" />
+              sequence="3" />
 
     <menuitem id="menu_elibrary_catalog"
               name="Digital Materials Catalog"
@@ -143,13 +148,13 @@
               sequence="4" />
 
     <!-- ========================================================= -->
-    <!-- 5. TEACHERS & STAFF PORTAL                                -->
+    <!-- 4. TEACHERS & STAFF PORTAL                                -->
     <!-- ========================================================= -->
     <menuitem id="menu_teachers_staff_root"
               name="Teachers &amp; Staff"
               parent="menu_library_root"
               groups="group_library_user,group_library_manager"
-              sequence="5" />
+              sequence="4" />
 
     <menuitem id="menu_teachers_staff_issued_books"
               name="Issued Books"
@@ -180,13 +185,13 @@
               sequence="4" />
 
     <!-- ========================================================= -->
-    <!-- 6. CIRCULATION                                            -->
+    <!-- 5. CIRCULATION                                            -->
     <!-- ========================================================= -->
     <menuitem id="menu_library_circulation_parent"
               name="Circulation"
               parent="menu_library_root"
               groups="group_library_user,group_library_manager"
-              sequence="6" />
+              sequence="5" />
 
     <menuitem id="menu_library_barcode_scan_sub"
               name="Quick Barcode Scanner"
@@ -224,13 +229,13 @@
               sequence="5" />
 
     <!-- ========================================================= -->
-    <!-- 7. CONFIGURATION                                          -->
+    <!-- 6. CONFIGURATION                                          -->
     <!-- ========================================================= -->
     <menuitem id="menu_library_configuration"
               name="Configuration"
               parent="menu_library_root"
               groups="group_library_user,group_library_manager"
-              sequence="7" />
+              sequence="6" />
 
     <menuitem id="menu_library_config_settings"
               name="Settings"
